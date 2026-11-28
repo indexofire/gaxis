@@ -1613,6 +1613,12 @@ def _render_composite(
         analysis = _run_recipe_analysis(recipe, Path(request.data_path), request.analysis_params)
         analysis_run_id = analysis.run_id
         available = {key: Path(value) for key, value in analysis.outputs.items()}
+        if not request.color_map:
+            palette_file = analysis.outputs.get("palette")
+            if palette_file and Path(palette_file).is_file():
+                request = request.model_copy(
+                    update={"color_map": json.loads(Path(palette_file).read_text(encoding="utf-8"))}
+                )
     else:
         available = {key: Path(value) for key, value in request.inputs.items()}
     geometry = page_geometry(
@@ -1729,6 +1735,12 @@ def render_figure_recipe(request: RenderFigureRecipeRequest) -> RenderFigureReci
             )
         data_path = Path(output)
         analysis_run_id = analysis.run_id
+        if not request.color_map:
+            palette_file = analysis.outputs.get("palette")
+            if palette_file and Path(palette_file).is_file():
+                request = request.model_copy(
+                    update={"color_map": json.loads(Path(palette_file).read_text(encoding="utf-8"))}
+                )
     result = _render_recipe_single(
         recipe,
         data_path,

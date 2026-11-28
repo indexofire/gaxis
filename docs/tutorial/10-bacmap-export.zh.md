@@ -83,6 +83,22 @@ pixi run gaxis compose \
 
 ![bacmap 多面板示例](/gaxis/assets/example-bacmap-composite.png)
 
+## 宿主脚本（一次 MCP 调用）
+
+`integrations/bacmap_run_figure.py` 就是薄宿主编排：
+
+```bash
+export GAXIS_MCP_TOKEN=...
+pixi run gaxis-mcp --transport http --port 8770 &
+python integrations/bacmap_run_figure.py \
+  --run-dir ~/.local/share/bacmap/results/runs/<id> \
+  --out data/figures --url http://127.0.0.1:8770/mcp \
+  --token "$GAXIS_MCP_TOKEN" --recipe amr-summary --min-prevalence 0.3
+```
+
+它导出 `amr_long.csv`，调用 `render_figure_recipe(run_analysis=true)`，打印合成图、分析 run id
+和两个面板脚本。这段约 60 行的代码就是 bacmap 工具里该有的内容；业务逻辑仍在 bacmap 与 gaxis。
+
 ## 仍留在 bacmap 的事
 
 - 组装、分型、血清型、AMR 调用、cgMLST；

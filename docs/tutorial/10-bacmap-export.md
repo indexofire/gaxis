@@ -87,6 +87,23 @@ long gene labels by 90° so a 1×2 page stays readable.
 
 ![bacmap composite example](/gaxis/assets/example-bacmap-composite.png)
 
+## Host script (one MCP call)
+
+`integrations/bacmap_run_figure.py` is the thin host orchestration:
+
+```bash
+export GAXIS_MCP_TOKEN=...
+pixi run gaxis-mcp --transport http --port 8770 &
+python integrations/bacmap_run_figure.py \
+  --run-dir ~/.local/share/bacmap/results/runs/<id> \
+  --out data/figures --url http://127.0.0.1:8770/mcp \
+  --token "$GAXIS_MCP_TOKEN" --recipe amr-summary --min-prevalence 0.3
+```
+
+It exports `amr_long.csv`, calls `render_figure_recipe` with `run_analysis=true`, and prints the
+composition, analysis run id and the two panel scripts. The same 60 lines are what a bacmap tool
+would contain; business logic stays in bacmap and gaxis.
+
 ## What stays in bacmap
 
 - assembly, typing, serotype, AMR calling, cgMLST;

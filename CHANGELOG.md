@@ -26,6 +26,9 @@ Format: keep-a-changelog-ish. Versions follow `pyproject.toml`.
   (`https://github. com/owner/repo`) are rejoined before matching; local PDF ingestion now runs
   code discovery too (it previously only ran for DOI/URL sources).
 
+- **Host orchestration reference**: `integrations/bacmap_run_figure.py` exports a bacmap results
+  run and calls `render_figure_recipe("amr-summary", run_analysis=true)` in one MCP call; when no
+  `color_map` is given, the analysis palette is applied automatically.
 - **Composite recipes**: `amr-summary` runs the co-occurrence analysis once, renders the network
   and prevalence panels at the composition cell size and returns a 1×2 `CompositionManifest`
   (`kind`, `panels`, `composition`, A/B labels); `inputs` supports precomputed `edges`/`nodes`.

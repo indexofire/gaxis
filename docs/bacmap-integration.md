@@ -161,5 +161,9 @@ gaxis render --chart network --data data/analysis/<run>/edges.csv \
 ```
 
 The same table contract can be produced by a bacmap query/result tool; the important boundary is
-that **only tables cross the boundary**, not raw reads or the database. See tutorial 10 for a real
+that **only tables cross the boundary**, not raw reads or the database.
+
+For the one-call host path, `integrations/bacmap_run_figure.py` exports the table and calls
+`render_figure_recipe(recipe_id="amr-summary", run_analysis=true)` over MCP; it prints the
+composition, analysis run id and panel scripts. That script is the reference for a bacmap tool. See tutorial 10 for a real
 run (20 Salmonellae, 121 AMR rows → 9-gene/20-edge figure).
