@@ -6,6 +6,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
+from .analysis import AmrCooccurrenceParams
 from .lint import LintReport
 from .manifest import OutputFile
 from .spec import ChartType
@@ -31,7 +32,7 @@ class FigureRecipe(BaseModel):
     rotate_labels: int = 0
     analysis_recipe: str | None = None
     analysis_output: str | None = None
-    analysis_params: dict[str, Any] = Field(default_factory=dict)
+    analysis_params: AmrCooccurrenceParams | None = None
     kind: Literal["figure", "composite"] = "figure"
     panels: list[PanelSpec] = Field(default_factory=list)
     layout: str | None = None
@@ -55,7 +56,7 @@ class RenderFigureRecipeRequest(BaseModel):
     out_dir: str | None = None
     color_map: dict[str, str] = Field(default_factory=dict)
     run_analysis: bool = False
-    analysis_params: dict[str, Any] = Field(default_factory=dict)
+    analysis_params: AmrCooccurrenceParams | None = None
     inputs: dict[str, str] = Field(default_factory=dict)
     dry_run: bool = False
 

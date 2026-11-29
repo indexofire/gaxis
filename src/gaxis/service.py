@@ -1564,22 +1564,25 @@ def _render_recipe_single(
     )
 
 
-def _run_recipe_analysis(recipe: FigureRecipe, data_path: Path, overrides: dict[str, Any]):
+def _run_recipe_analysis(
+    recipe: FigureRecipe,
+    data_path: Path,
+    overrides: AmrCooccurrenceParams | None,
+):
     if not recipe.analysis_recipe:
         raise GaxisError(
             "analysis_not_supported",
             f"{recipe.recipe_id} has no analysis recipe",
             hint="pass an already analysed table instead",
         )
-    params = {**recipe.analysis_params, **overrides}
-    try:
-        return analysis_run(
-            recipe.analysis_recipe,
-            input_path=data_path,
-            params=AmrCooccurrenceParams(**params),
-        )
-    except TypeError as exc:
-        raise GaxisError("bad_parameter", f"analysis params: {exc}") from exc
+    base = recipe.analysis_params or AmrCooccurrenceParams()
+    if overrides is not None:
+        base = base.model_copy(update=overrides.model_dump(exclude_unset=True, exclude_none=True))
+    return analysis_run(
+        recipe.analysis_recipe,
+        input_path=data_path,
+        params=base,
+    )
 
 
 def _render_composite(

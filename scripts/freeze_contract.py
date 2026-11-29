@@ -10,7 +10,7 @@ from pathlib import Path
 
 from gaxis.models.tools import TOOL_SPECS
 
-CONTRACT_VERSION = "v2.9"
+CONTRACT_VERSION = "v3.0"
 
 snapshot = {
     "contract_version": CONTRACT_VERSION,

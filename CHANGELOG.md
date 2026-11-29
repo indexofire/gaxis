@@ -26,6 +26,9 @@ Format: keep-a-changelog-ish. Versions follow `pyproject.toml`.
   (`https://github. com/owner/repo`) are rejoined before matching; local PDF ingestion now runs
   code discovery too (it previously only ran for DOI/URL sources).
 
+- **Typed analysis parameters**: `render_figure_recipe.analysis_params` is now
+  `AmrCooccurrenceParams` (`min_prevalence`, `min_support`, `weight`) instead of free JSON, with
+  `--min-prevalence/--min-support/--analysis-weight` on the CLI. Contract v3.0.
 - **Four-panel composite**: `amr-tree-summary` combines network + SNP tree + per-gene prevalence +
   per-class prevalence; AMR analysis supplies edges/nodes, `tree_edges` is an input, and all panels
   share the AMR class palette. 2×2 layout with A/B/C/D labels.

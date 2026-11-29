@@ -31,7 +31,7 @@ data/bacmap-export/export.json    samples、amr_rows、来源
 ```bash
 pixi run gaxis recipe render amr-network \
   --data data/bacmap-export/amr_long.csv --run-analysis \
-  --analysis-param min_prevalence=0.3 --analysis-param min_support=2 \
+  --min-prevalence 0.3 --min-support 2 \
   --out data/figures
 ```
 
@@ -40,7 +40,7 @@ manifest 会同时记录 `recipe_id` 与 `analysis_run_id`。**复合 recipe** �
 ```bash
 pixi run gaxis recipe render amr-summary \
   --data data/bacmap-export/amr_long.csv --run-analysis \
-  --analysis-param min_prevalence=0.3 --color-map palette.json \
+  --min-prevalence 0.3 --color-map palette.json \
   --out data/figures
 ```
 

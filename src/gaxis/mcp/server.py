@@ -1,4 +1,4 @@
-"""MCP server for gaxis: twelve tools over contract v2.9 (ADR-02, ADR-05, ADR-14).
+"""MCP server for gaxis: twelve tools over contract v3.0 (ADR-02, ADR-05, ADR-14).
 
 Run it as a production service:
 
@@ -22,6 +22,7 @@ from mcp.server.mcpserver import MCPServer
 
 from .. import __version__, service
 from ..errors import GaxisError
+from ..models.analysis import AmrCooccurrenceParams
 from ..models.recipe import (
     ListFigureRecipesRequest,
     RenderFigureRecipeRequest,
@@ -344,7 +345,7 @@ def build_server() -> MCPServer:
         out_dir: str | None = None,
         color_map: dict[str, str] | None = None,
         run_analysis: bool = False,
-        analysis_params: dict[str, Any] | None = None,
+        analysis_params: AmrCooccurrenceParams | None = None,
         inputs: dict[str, str] | None = None,
         dry_run: bool = False,
     ) -> dict[str, Any]:
@@ -412,7 +413,7 @@ def build_server() -> MCPServer:
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(
-        prog="gaxis-mcp", description="gaxis MCP server (contract v2.9)"
+        prog="gaxis-mcp", description="gaxis MCP server (contract v3.0)"
     )
     parser.add_argument("--transport", choices=["http", "stdio"], default="http")
     parser.add_argument("--host", default="127.0.0.1")

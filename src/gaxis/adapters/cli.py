@@ -117,7 +117,7 @@ def palettes(as_json: bool = typer.Option(False, "--json")) -> None:
 
 @app.command()
 def tools(as_json: bool = typer.Option(True, "--json/--table")) -> None:
-    """Print the frozen MCP tool contract (v2.9) with data classes."""
+    """Print the frozen MCP tool contract (v3.0) with data classes."""
     catalog = service.tool_catalog()
     if as_json:
         _echo_json(catalog)
@@ -1110,9 +1110,9 @@ def recipe_render(
         "--run-analysis",
         help="treat --data as the analysis input and run the recipe's analysis",
     ),
-    analysis_param: list[str] | None = typer.Option(
-        None, "--analysis-param", help="key=value override for the analysis recipe (repeatable)"
-    ),
+    min_prevalence: float | None = typer.Option(None, "--min-prevalence"),
+    min_support: int | None = typer.Option(None, "--min-support"),
+    analysis_weight: str | None = typer.Option(None, "--analysis-weight", help="jaccard | count"),
     dry_run: bool = typer.Option(False, "--dry-run"),
     as_json: bool = typer.Option(False, "--json"),
 ) -> None:
@@ -1126,16 +1126,16 @@ def recipe_render(
             _fail(GaxisError("bad_parameter", f"expected key=path, got {item!r}"))
             return
         inputs[key.strip()] = raw.strip()
-    params: dict[str, Any] = {}
-    for item in analysis_param or []:
-        key, separator, raw = item.partition("=")
-        if not separator:
-            _fail(GaxisError("bad_parameter", f"expected key=value, got {item!r}"))
-            return
-        try:
-            params[key.strip()] = float(raw) if "." in raw else int(raw)
-        except ValueError:
-            params[key.strip()] = raw.strip()
+    from ..models.analysis import AmrCooccurrenceParams
+
+    updates: dict[str, Any] = {}
+    if min_prevalence is not None:
+        updates["min_prevalence"] = min_prevalence
+    if min_support is not None:
+        updates["min_support"] = min_support
+    if analysis_weight is not None:
+        updates["weight"] = analysis_weight
+    analysis_params = AmrCooccurrenceParams().model_copy(update=updates) if updates else None
     try:
         result = service.render_figure_recipe(
             RenderFigureRecipeRequest(
@@ -1145,7 +1145,7 @@ def recipe_render(
                 out_dir=str(out) if out else None,
                 color_map=(json.loads(color_map.read_text(encoding="utf-8")) if color_map else {}),
                 run_analysis=run_analysis,
-                analysis_params=params,
+                analysis_params=analysis_params,
                 inputs=inputs,
                 dry_run=dry_run,
             )

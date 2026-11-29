@@ -31,7 +31,7 @@ If you have the long AMR table, `--run-analysis` runs the recipe's analysis firs
 ```bash
 pixi run gaxis recipe render amr-network \
   --data data/bacmap-export/amr_long.csv --run-analysis \
-  --analysis-param min_prevalence=0.3 --analysis-param min_support=2 \
+  --min-prevalence 0.3 --min-support 2 \
   --out data/figures
 ```
 
@@ -40,7 +40,7 @@ The manifest records both `recipe_id` and `analysis_run_id`. A **composite** rec
 ```bash
 pixi run gaxis recipe render amr-summary \
   --data data/bacmap-export/amr_long.csv --run-analysis \
-  --analysis-param min_prevalence=0.3 --color-map palette.json \
+  --min-prevalence 0.3 --color-map palette.json \
   --out data/figures
 ```
 

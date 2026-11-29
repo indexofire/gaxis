@@ -5,8 +5,10 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from pydantic import ValidationError
 
 from gaxis.errors import GaxisError
+from gaxis.models.analysis import AmrCooccurrenceParams
 from gaxis.models.recipe import ListFigureRecipesRequest, RenderFigureRecipeRequest
 from gaxis.service import figure_recipes, render_figure_recipe
 
@@ -175,3 +177,18 @@ def test_tree_composite_accepts_tree_inputs(tmp_path: Path) -> None:
     assert result.kind == "composite"
     assert [panel["label"] for panel in result.panels] == ["A", "B", "C", "D"]
     assert result.lint.ok, result.lint.format_text()
+
+
+def test_analysis_params_are_typed() -> None:
+    with pytest.raises(ValidationError):
+        RenderFigureRecipeRequest(
+            recipe_id="amr-network",
+            data_path="x.csv",
+            analysis_params={"min_support": "not-a-number"},  # type: ignore[dict-item]
+        )
+    request = RenderFigureRecipeRequest(
+        recipe_id="amr-network",
+        data_path="x.csv",
+        analysis_params=AmrCooccurrenceParams(min_prevalence=0.5),
+    )
+    assert request.analysis_params.min_prevalence == 0.5

@@ -5,6 +5,7 @@ from __future__ import annotations
 import tomllib
 from importlib import resources
 
+from .models.analysis import AmrCooccurrenceParams
 from .models.recipe import FigureRecipe, PanelSpec
 
 
@@ -28,7 +29,11 @@ def load_figure_recipes() -> list[FigureRecipe]:
                 rotate_labels=int(entry.get("rotate_labels", 0)),
                 analysis_recipe=entry.get("analysis"),
                 analysis_output=entry.get("analysis_output"),
-                analysis_params=dict(entry.get("analysis_params", {})),
+                analysis_params=(
+                    AmrCooccurrenceParams(**entry["analysis_params"])
+                    if entry.get("analysis_params")
+                    else None
+                ),
                 required_columns=list(entry.get("required", [])),
                 optional_columns=list(entry.get("optional", [])),
                 kind=entry.get("kind", "figure"),
