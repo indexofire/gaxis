@@ -28,6 +28,9 @@ Format: keep-a-changelog-ish. Versions follow `pyproject.toml`.
 
 - **Recipe catalog**: `gaxis recipe catalog` prints/writes one Markdown or HTML page covering
   analysis, figure and workflow recipes (input contracts, parameters, outputs).
+- **Source/ST tree recipes**: `snp-tree-source`, `snp-tree-st`, and the matching 2x2 composites
+  (`amr-tree-source-summary`, `amr-tree-st-summary`); bacmap picks them when metadata actually
+  varies instead of always colouring by species.
 - **Alpha-linked volcano threshold**: `differential-volcano` reads the run's `analysis.json` and
   places the horizontal line at `-log10(alpha)` (`--alpha`), instead of a fixed 0.05.
 - **Reference lines**: `RenderRequest.hlines`/`vlines` (CLI `--hline/--vline`), used by the

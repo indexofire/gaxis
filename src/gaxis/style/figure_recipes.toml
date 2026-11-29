@@ -202,3 +202,63 @@ hlines = [1.30103]
 vlines = [0.0]
 required = ["difference", "neg_log10_p", "significant"]
 optional = ["feature", "p_value", "p_adjusted"]
+
+[[recipe]]
+id = "snp-tree-source"
+title = "SNP tree coloured by source"
+description = "Sample tree with metadata colour band using the `source` column."
+chart_type = "tree"
+x = "parent"
+y = "child"
+weight = "branch_length"
+hue = "source"
+preset = "asm"
+required = ["parent", "child", "branch_length", "source"]
+optional = ["is_tip", "species", "serotype", "st"]
+
+[[recipe]]
+id = "amr-tree-source-summary"
+title = "AMR summary with source-coloured tree"
+description = "2x2: AMR network, source-coloured sample tree, gene and class prevalence."
+kind = "composite"
+layout = "2x2"
+analysis = "amr-cooccurrence"
+analysis_output = "edges"
+required = ["sample", "gene"]
+optional = ["gene_class"]
+panels = [
+  { recipe = "amr-network", label = "A" },
+  { recipe = "snp-tree-source", label = "B", input_key = "tree_edges" },
+  { recipe = "amr-prevalence-bar", label = "C" },
+  { recipe = "amr-class-prevalence", label = "D", input_key = "nodes" },
+]
+
+[[recipe]]
+id = "snp-tree-st"
+title = "SNP tree coloured by sequence type"
+description = "Sample tree with metadata colour band using the MLST `st` column."
+chart_type = "tree"
+x = "parent"
+y = "child"
+weight = "branch_length"
+hue = "st"
+preset = "asm"
+required = ["parent", "child", "branch_length", "st"]
+optional = ["is_tip", "species", "serotype", "source"]
+
+[[recipe]]
+id = "amr-tree-st-summary"
+title = "AMR summary with ST-coloured tree"
+description = "2x2: AMR network, ST-coloured sample tree, gene and class prevalence."
+kind = "composite"
+layout = "2x2"
+analysis = "amr-cooccurrence"
+analysis_output = "edges"
+required = ["sample", "gene"]
+optional = ["gene_class"]
+panels = [
+  { recipe = "amr-network", label = "A" },
+  { recipe = "snp-tree-st", label = "B", input_key = "tree_edges" },
+  { recipe = "amr-prevalence-bar", label = "C" },
+  { recipe = "amr-class-prevalence", label = "D", input_key = "nodes" },
+]

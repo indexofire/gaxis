@@ -20,6 +20,7 @@ class PanelSpec(BaseModel):
     annotations: list[str] | None = None
     legend: bool | None = None
     rotate_labels: int | None = None
+    hue: str | None = None
 
 
 class FigureRecipe(BaseModel):

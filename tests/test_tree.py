@@ -142,3 +142,41 @@ def test_metadata_matches_chewbacca_tip_suffixes(tmp_path: Path) -> None:
     text = Path(run.outputs["tree_edges"]).read_text(encoding="utf-8")
     assert "Species_a" in text
     assert "Species_b" in text
+
+
+def test_tree_metadata_recipes_source_and_st(tmp_path: Path) -> None:
+    from gaxis.models.recipe import RenderFigureRecipeRequest
+    from gaxis.service import render_figure_recipe
+
+    metadata = tmp_path / "meta.csv"
+    metadata.write_text(
+        "sample,source,st\nA,human,ST1\nB,swine,ST2\nC,human,ST1\nD,swine,ST2\n",
+        encoding="utf-8",
+    )
+    edges = _edges(tmp_path, metadata)
+    for recipe in ("snp-tree-source", "snp-tree-st"):
+        result = render_figure_recipe(
+            RenderFigureRecipeRequest(
+                recipe_id=recipe,
+                data_path=str(edges),
+                out_dir=str(tmp_path / recipe),
+            )
+        )
+        assert result.lint.ok, result.lint.format_text()
+        code = Path(result.code_path).read_text(encoding="utf-8")
+        assert "'hue': 'source'" in code or "'hue': 'st'" in code
+
+
+def test_composite_panel_can_override_hue(tmp_path: Path) -> None:
+    from gaxis.figures import load_figure_recipes
+
+    recipe = next(item for item in load_figure_recipes() if item.recipe_id == "amr-tree-st-summary")
+    panel = next(item for item in recipe.panels if item.recipe_id == "snp-tree-st")
+    assert panel.hue is None
+    assert panel.recipe_id == "snp-tree-st"
+    assert {item.recipe_id for item in recipe.panels} == {
+        "amr-network",
+        "snp-tree-st",
+        "amr-prevalence-bar",
+        "amr-class-prevalence",
+    }

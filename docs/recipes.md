@@ -29,6 +29,10 @@
 | snp-tree-metadata | SNP tree with species colour | figure | parent, child, branch_length, species | is_tip, serotype, st |  |
 | amr-tree-metadata-summary | AMR summary + species-coloured sample tree | composite |  |  | amr-cooccurrence |
 | differential-volcano | Differential abundance volcano | figure | difference, neg_log10_p, significant | feature, p_value, p_adjusted |  |
+| snp-tree-source | SNP tree coloured by source | figure | parent, child, branch_length, source | is_tip, species, serotype, st |  |
+| amr-tree-source-summary | AMR summary with source-coloured tree | composite | sample, gene | gene_class | amr-cooccurrence |
+| snp-tree-st | SNP tree coloured by sequence type | figure | parent, child, branch_length, st | is_tip, species, serotype, source |  |
+| amr-tree-st-summary | AMR summary with ST-coloured tree | composite | sample, gene | gene_class | amr-cooccurrence |
 
 ## Workflow recipes (Snakemake)
 

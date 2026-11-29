@@ -1547,6 +1547,18 @@ def _recipe_spec(
             updates["legend"] = panel.legend
         if panel.rotate_labels is not None:
             updates["rotate_labels"] = panel.rotate_labels
+        if panel.hue is not None:
+            spec = infer_spec(
+                schema,
+                chart_type=recipe.chart_type,
+                x=recipe.x,
+                y=recipe.y,
+                hue=panel.hue,
+                weight=recipe.weight,
+                preset=preset,
+                width_mm=width_mm,
+                height_mm=height_mm,
+            )
     return spec.model_copy(update=updates)
 
 
