@@ -40,6 +40,14 @@ async def run(args: argparse.Namespace) -> None:
     if not token:
         raise SystemExit("set --token or GAXIS_MCP_TOKEN")
     data_path = manifest["outputs"]["amr_long"]
+    inputs: dict[str, str] = {}
+    for item in args.input or []:
+        key, separator, value = item.partition("=")
+        if not separator:
+            raise SystemExit(f"expected key=path, got {item!r}")
+        inputs[key.strip()] = value.strip()
+    if args.tree_edges:
+        inputs["tree_edges"] = str(args.tree_edges.expanduser().resolve())
     async with GaxisClient(args.url, token=token, timeout_s=args.timeout) as client:
         result = await client.render_figure_recipe(
             RenderFigureRecipeRequest(
@@ -47,6 +55,7 @@ async def run(args: argparse.Namespace) -> None:
                 data_path=data_path,
                 out_dir=str(out / "figure"),
                 run_analysis=True,
+                inputs=inputs,
                 analysis_params={
                     "min_prevalence": args.min_prevalence,
                     "min_support": args.min_support,
@@ -70,6 +79,12 @@ def main() -> None:
     parser.add_argument("--url", default="http://127.0.0.1:8770/mcp")
     parser.add_argument("--token", default="")
     parser.add_argument("--recipe", default="amr-summary")
+    parser.add_argument(
+        "--tree-edges",
+        type=Path,
+        help="tree_edges.csv for amr-tree-summary (from gaxis newick-to-table)",
+    )
+    parser.add_argument("--input", action="append", help="extra recipe input key=path (repeatable)")
     parser.add_argument("--min-prevalence", type=float, default=0.3)
     parser.add_argument("--min-support", type=int, default=2)
     parser.add_argument("--timeout", type=float, default=600.0)

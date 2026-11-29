@@ -173,5 +173,5 @@ def test_tree_composite_accepts_tree_inputs(tmp_path: Path) -> None:
         )
     )
     assert result.kind == "composite"
-    assert [panel["label"] for panel in result.panels] == ["A", "B", "C"]
+    assert [panel["label"] for panel in result.panels] == ["A", "B", "C", "D"]
     assert result.lint.ok, result.lint.format_text()

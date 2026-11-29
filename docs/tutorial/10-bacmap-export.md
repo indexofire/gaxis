@@ -102,7 +102,8 @@ pixi run gaxis recipe render amr-tree-summary \
 ```
 
 The AMR analysis supplies the network and prevalence panels; `tree_edges` supplies the tree.
-The tree/network share the AMR class palette automatically. Layout is 1×3 with A/B/C labels.
+The tree/network share the AMR class palette automatically. Layout is 2×2 with A/B/C/D labels:
+network, tree, per-gene prevalence, per-class prevalence.
 
 ![tree composite example](/gaxis/assets/example-amr-tree-summary.png)
 

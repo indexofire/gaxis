@@ -98,7 +98,7 @@ pixi run gaxis recipe render amr-tree-summary \
 ```
 
 AMR 分析提供网络与流行率面板，`tree_edges` 提供树；树和网络自动共享 AMR class 调色板。
-布局 1×3，带 A/B/C 标注。
+布局 2×2，A/B/C/D 分别为：网络、树、基因流行率、类别流行率。
 
 ![三面板示例](/gaxis/assets/example-amr-tree-summary.png)
 

@@ -63,11 +63,25 @@ id = "amr-tree-summary"
 title = "AMR network + SNP tree + prevalence"
 description = "Network and prevalence from the AMR table; tree from newick-to-table (passed as tree_edges)."
 kind = "composite"
-layout = "1x3"
+layout = "2x2"
 preset = "asm"
 analysis = "amr-cooccurrence"
 panels = [
   { recipe = "amr-network", label = "A" },
   { recipe = "snp-tree", label = "B", input_key = "tree_edges" },
   { recipe = "amr-prevalence-bar", label = "C" },
+  { recipe = "amr-class-prevalence", label = "D", input_key = "nodes" },
 ]
+
+[[recipe]]
+id = "amr-class-prevalence"
+title = "AMR class prevalence"
+description = "Node table grouped by gene class."
+chart_type = "bar"
+x = "gene_class"
+y = "prevalence"
+hue = "gene_class"
+preset = "asm"
+rotate_labels = 45
+required = ["gene_class", "prevalence"]
+optional = ["gene", "samples"]

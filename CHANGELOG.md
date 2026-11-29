@@ -26,9 +26,9 @@ Format: keep-a-changelog-ish. Versions follow `pyproject.toml`.
   (`https://github. com/owner/repo`) are rejoined before matching; local PDF ingestion now runs
   code discovery too (it previously only ran for DOI/URL sources).
 
-- **Three-panel composite**: `amr-tree-summary` combines network + SNP tree + prevalence; AMR
-  analysis supplies edges/nodes, `tree_edges` is passed as an input, and the tree/network share the
-  AMR class palette. 1×3 layout with A/B/C labels.
+- **Four-panel composite**: `amr-tree-summary` combines network + SNP tree + per-gene prevalence +
+  per-class prevalence; AMR analysis supplies edges/nodes, `tree_edges` is an input, and all panels
+  share the AMR class palette. 2×2 layout with A/B/C/D labels.
 - **Host orchestration reference**: `integrations/bacmap_run_figure.py` exports a bacmap results
   run and calls `render_figure_recipe("amr-summary", run_analysis=true)` in one MCP call; when no
   `color_map` is given, the analysis palette is applied automatically.
