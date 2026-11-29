@@ -44,7 +44,7 @@ Input: `sample,group,feature,abundance`.
 ```bash
 pixi run gaxis analysis run differential-abundance \
   --input abundance.csv --group-a control --group-b treated --permutations 999 \
-  --out data/analysis
+  --alpha 0.05 --out data/analysis
 pixi run gaxis recipe render differential-bar \
   --data data/analysis/<run>/differential.csv --out data/figures --rotate-labels 45
 ```
@@ -59,7 +59,8 @@ pixi run gaxis recipe render differential-volcano --data .../differential.csv
 
 `differential-bar` colours the difference by significance; `differential-volcano` plots
 difference vs `-log10(p)`, coloured by significance, with dashed reference lines at
-`-log10(0.05) = 1.30103` and `difference = 0` (recipe defaults; override with `--hline/--vline`).
+`-log10(alpha)` and `difference = 0`. The horizontal threshold **follows `--alpha`** through the
+run's `analysis.json` (e.g. `--alpha 0.01` → 2.0); `--hline/--vline` still overrides explicitly.
 No stars are invented; the threshold is in `analysis.json`.
 
 ## Discover recipes

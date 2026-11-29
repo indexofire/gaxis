@@ -123,7 +123,7 @@ AMR recipe 只消费已有的基因结果（bacmap/ABRicate），不重跑 AMR �
 `--chart network --x source --y target --weight weight`。
 
 其他分析 recipe：`mantel --permutations N`、`pcoa --dimensions N`、
-`differential-abundance --group-a A --group-b B --permutations N`；见教程 11。
+`differential-abundance --group-a A --group-b B --permutations N --alpha F`；见教程 11。
 
 ### `gaxis reconstruct MANIFEST_ID [options]`
 

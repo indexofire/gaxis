@@ -1037,6 +1037,7 @@ def analysis_run_cmd(
     dimensions: int = typer.Option(2, "--dimensions"),
     group_a: str | None = typer.Option(None, "--group-a"),
     group_b: str | None = typer.Option(None, "--group-b"),
+    alpha: float = typer.Option(0.05, "--alpha"),
     as_json: bool = typer.Option(False, "--json"),
 ) -> None:
     """Run an analysis recipe on a user table (no bioinformatics re-computation)."""

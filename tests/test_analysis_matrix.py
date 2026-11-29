@@ -160,3 +160,30 @@ def test_differential_significance_and_figures(tmp_path: Path) -> None:
             )
         )
         assert result.lint.ok, result.lint.format_text()
+
+
+def test_volcano_threshold_follows_alpha(tmp_path: Path) -> None:
+    from gaxis.models.recipe import RenderFigureRecipeRequest
+    from gaxis.service import render_figure_recipe
+
+    table = tmp_path / "diff.csv"
+    table.write_text(
+        "sample,group,feature,abundance\n"
+        "S1,A,geneX,1.0\nS2,A,geneX,1.1\nS3,B,geneX,5.0\nS4,B,geneX,5.2\n",
+        encoding="utf-8",
+    )
+    run = run_differential(
+        table,
+        out_dir=tmp_path / "out",
+        params=DifferentialParams(permutations=99, group_a="A", group_b="B", alpha=0.01),
+    )
+    result = render_figure_recipe(
+        RenderFigureRecipeRequest(
+            recipe_id="differential-volcano",
+            data_path=run.outputs["differential"],
+            out_dir=str(tmp_path / "fig"),
+            dry_run=True,
+        )
+    )
+    code = Path(result.code_path).read_text(encoding="utf-8")
+    assert "'hlines': [2.0]" in code or '"hlines": [2.0]' in code

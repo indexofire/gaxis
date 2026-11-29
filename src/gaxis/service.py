@@ -1550,6 +1550,25 @@ def _recipe_spec(
     return spec.model_copy(update=updates)
 
 
+def _dynamic_hlines(recipe: FigureRecipe, data_path: Path) -> list[float] | None:
+    """Volcano threshold follows the analysis alpha recorded next to the table."""
+    if recipe.recipe_id != "differential-volcano":
+        return None
+    analysis_path = data_path.parent / "analysis.json"
+    if not analysis_path.is_file():
+        return None
+    try:
+        payload = json.loads(analysis_path.read_text(encoding="utf-8"))
+        alpha = float(payload.get("params", {}).get("alpha", 0.05))
+    except (OSError, ValueError, TypeError, json.JSONDecodeError):
+        return None
+    if not 0 < alpha < 1:
+        return None
+    import math
+
+    return [round(-math.log10(alpha), 8)]
+
+
 def _render_recipe_single(
     recipe: FigureRecipe,
     data_path: Path,
@@ -1579,6 +1598,9 @@ def _render_recipe_single(
         height_mm=height_mm,
         panel=panel,
     )
+    dynamic = _dynamic_hlines(recipe, data_path)
+    if dynamic is not None:
+        spec = spec.model_copy(update={"hlines": dynamic})
     return render_spec(
         schema,
         spec,

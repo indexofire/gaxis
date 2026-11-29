@@ -42,7 +42,7 @@ numpy 实现的经典 MDS；输出 `sample,axis1,axis2,explained_1,explained_2`�
 ```bash
 pixi run gaxis analysis run differential-abundance \
   --input abundance.csv --group-a control --group-b treated --permutations 999 \
-  --out data/analysis
+  --alpha 0.05 --out data/analysis
 pixi run gaxis recipe render differential-bar \
   --data data/analysis/<run>/differential.csv --out data/figures --rotate-labels 45
 ```
@@ -56,8 +56,8 @@ pixi run gaxis recipe render differential-volcano --data .../differential.csv
 ```
 
 `differential-bar` 按显著性给差值着色；`differential-volcano` 画差值 vs `-log10(p)`，同样按显著性
-着色，并在 `-log10(0.05)=1.30103` 与 `difference=0` 画虚线参考线（recipe 默认，可用
-`--hline/--vline` 覆盖）。不伪造星号；阈值记录在 `analysis.json`。
+着色，并在 `-log10(alpha)` 与 `difference=0` 画虚线参考线。水平阈值**跟随 `--alpha`**
+（分析写入 `analysis.json`，例如 `--alpha 0.01` → 2.0）；仍可用 `--hline/--vline` 显式覆盖。不伪造星号；阈值记录在 `analysis.json`。
 
 ## 浏览 recipe
 

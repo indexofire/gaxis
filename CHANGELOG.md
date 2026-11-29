@@ -28,6 +28,8 @@ Format: keep-a-changelog-ish. Versions follow `pyproject.toml`.
 
 - **Recipe catalog**: `gaxis recipe catalog` prints/writes one Markdown or HTML page covering
   analysis, figure and workflow recipes (input contracts, parameters, outputs).
+- **Alpha-linked volcano threshold**: `differential-volcano` reads the run's `analysis.json` and
+  places the horizontal line at `-log10(alpha)` (`--alpha`), instead of a fixed 0.05.
 - **Reference lines**: `RenderRequest.hlines`/`vlines` (CLI `--hline/--vline`), used by the
   volcano recipe for the `-log10(0.05)` and zero-difference thresholds. Contract v3.2.
 - **Differential significance**: `differential-abundance` adds `neg_log10_p` and `significant`
