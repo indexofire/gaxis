@@ -105,6 +105,10 @@ The AMR analysis supplies the network and prevalence panels; `tree_edges` suppli
 The tree/network share the AMR class palette automatically. Layout is 2×2 with A/B/C/D labels:
 network, tree, per-gene prevalence, per-class prevalence.
 
+When the bacmap run contains a cgMLST tree (`cgmlst/*/core.treefile`), the host tool converts it
+with `newick-to-table` and uses the plain sample-tree composite automatically — no
+`--tree-edges` needed. The example below is a real bacmap cgMLST run with AMR calls.
+
 ![tree composite example](/gaxis/assets/example-amr-tree-summary.png)
 
 ## Host script (one MCP call)

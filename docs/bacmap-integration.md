@@ -169,7 +169,10 @@ When `BACMAP_GAXIS_URL` is set and the profile allows D3, bacmap also registers 
 `bacmap_chart_amr_summary(run_id, min_prevalence, min_support, tree_edges_path?, out_dir?)`.
 It exports `amr/amrfinderplus.tsv` from the run, calls gaxis `render_figure_recipe`
 (`amr-summary` or `amr-tree-summary`) and returns the composition, analysis run id and panel
-scripts. AMR calling is not re-run. See `interfaces/mcp/upstream/amr_figure.py`.
+scripts. AMR calling is not re-run. When the run contains `cgmlst/*/core.treefile` and no
+`tree_edges_path` is passed, it converts the tree with gaxis `newick-to-table` and uses the plain
+sample-tree composite (`amr-sample-tree-summary`). See
+`interfaces/mcp/upstream/amr_figure.py`.
 
 For the one-call host path, `integrations/bacmap_run_figure.py` exports the table and calls
 `render_figure_recipe(recipe_id="amr-summary", run_analysis=true)` over MCP; it prints the

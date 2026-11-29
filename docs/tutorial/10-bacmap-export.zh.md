@@ -100,6 +100,10 @@ pixi run gaxis recipe render amr-tree-summary \
 AMR 分析提供网络与流行率面板，`tree_edges` 提供树；树和网络自动共享 AMR class 调色板。
 布局 2×2，A/B/C/D 分别为：网络、树、基因流行率、类别流行率。
 
+如果 bacmap run 里有 cgMLST 树（`cgmlst/*/core.treefile`），宿主工具会自动用
+`newick-to-table` 转换并采用无注释的样本树复合 recipe，无需提供 `--tree-edges`。
+下图为真实 bacmap cgMLST run + AMR 调用。
+
 ![三面板示例](/gaxis/assets/example-amr-tree-summary.png)
 
 ## 宿主脚本（一次 MCP 调用）
