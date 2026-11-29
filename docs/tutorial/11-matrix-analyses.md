@@ -49,8 +49,17 @@ pixi run gaxis recipe render differential-bar \
   --data data/analysis/<run>/differential.csv --out data/figures --rotate-labels 45
 ```
 
-Output: mean per group, difference, permutation p, BH-adjusted p. The bar recipe plots the
-difference; significance must be stated in the caption, not encoded as stars by default.
+Output: mean per group, difference, permutation p, BH-adjusted p, `neg_log10_p` and
+`significant` (`p_adjusted <= --alpha`, default 0.05). Two figure recipes:
+
+```bash
+pixi run gaxis recipe render differential-bar --data .../differential.csv
+pixi run gaxis recipe render differential-volcano --data .../differential.csv
+```
+
+`differential-bar` colours the difference by significance; `differential-volcano` plots
+difference vs `-log10(p)`, also coloured by significance. No stars are invented; the threshold
+is in `analysis.json`.
 
 ## Discover recipes
 

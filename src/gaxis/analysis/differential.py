@@ -95,6 +95,7 @@ def run_differential(input_path: Path, *, out_dir: Path, params: DifferentialPar
                 "mean_b": round(float(np.mean(right)), 8),
                 "difference": round(difference, 8),
                 "p_value": round(p_value, 8),
+                "neg_log10_p": round(-float(np.log10(max(p_value, 1e-300))), 8),
             }
         )
     if not rows:
@@ -102,6 +103,7 @@ def run_differential(input_path: Path, *, out_dir: Path, params: DifferentialPar
     adjusted = _bh(raw_p)
     for row, value in zip(rows, adjusted, strict=True):
         row["p_adjusted"] = round(value, 8)
+        row["significant"] = "yes" if value <= params.alpha else "no"
 
     digest = hashlib.sha256(input_path.read_bytes()).hexdigest()
     run_id = hashlib.sha256(
@@ -113,7 +115,16 @@ def run_differential(input_path: Path, *, out_dir: Path, params: DifferentialPar
     with path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(
             handle,
-            fieldnames=["feature", "mean_a", "mean_b", "difference", "p_value", "p_adjusted"],
+            fieldnames=[
+                "feature",
+                "mean_a",
+                "mean_b",
+                "difference",
+                "p_value",
+                "p_adjusted",
+                "neg_log10_p",
+                "significant",
+            ],
         )
         writer.writeheader()
         writer.writerows(rows)

@@ -28,6 +28,9 @@ Format: keep-a-changelog-ish. Versions follow `pyproject.toml`.
 
 - **Recipe catalog**: `gaxis recipe catalog` prints/writes one Markdown or HTML page covering
   analysis, figure and workflow recipes (input contracts, parameters, outputs).
+- **Differential significance**: `differential-abundance` adds `neg_log10_p` and `significant`
+  (`--alpha`, default 0.05); `differential-bar` colours by significance and a new
+  `differential-volcano` scatter plots difference vs `-log10(p)`.
 - **bacmap auto tree + species**: the composed tool now exports run metadata (species/serotype/ST)
   and uses `amr-tree-metadata-summary` so the sample tree is coloured by species; chewBBACA
   `___N_` tip suffixes are matched to sample IDs.

@@ -126,3 +126,37 @@ def test_pcoa_grouped_recipe(tmp_path: Path) -> None:
         )
     )
     assert result.lint.ok, result.lint.format_text()
+
+
+def test_differential_significance_and_figures(tmp_path: Path) -> None:
+    table = tmp_path / "diff.csv"
+    rows = ["sample,group,feature,abundance"]
+    for sample, group, value in (
+        ("S1", "A", 1.0),
+        ("S2", "A", 1.1),
+        ("S3", "B", 5.0),
+        ("S4", "B", 5.2),
+    ):
+        rows.append(f"{sample},{group},geneX,{value}")
+    table.write_text("\n".join(rows) + "\n", encoding="utf-8")
+    run = run_differential(
+        table,
+        out_dir=tmp_path / "out",
+        params=DifferentialParams(permutations=99, group_a="A", group_b="B"),
+    )
+    text = Path(run.outputs["differential"]).read_text(encoding="utf-8")
+    assert "significant" in text
+    assert "neg_log10_p" in text
+
+    from gaxis.models.recipe import RenderFigureRecipeRequest
+    from gaxis.service import render_figure_recipe
+
+    for recipe in ("differential-bar", "differential-volcano"):
+        result = render_figure_recipe(
+            RenderFigureRecipeRequest(
+                recipe_id=recipe,
+                data_path=run.outputs["differential"],
+                out_dir=str(tmp_path / f"figs-{recipe}"),
+            )
+        )
+        assert result.lint.ok, result.lint.format_text()

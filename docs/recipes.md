@@ -22,12 +22,13 @@
 | amr-class-prevalence | AMR class prevalence | figure | gene_class, prevalence | gene, samples |  |
 | mantel-scatter | Mantel distance scatter | figure | distance_a, distance_b | sample_a, sample_b |  |
 | pcoa-scatter | PCoA ordination | figure | axis1, axis2 | sample, explained_1, explained_2 |  |
-| differential-bar | Differential abundance | figure | feature, difference | mean_a, mean_b, p_value, p_adjusted |  |
+| differential-bar | Differential abundance | figure | feature, difference, significant | mean_a, mean_b, p_value, p_adjusted, neg_log10_p |  |
 | pcoa-grouped-scatter | PCoA ordination with groups | figure | axis1, axis2, group | sample, explained_1, explained_2 |  |
 | snp-tree-plain | SNP tree (no tip metadata) | figure | parent, child, branch_length | is_tip |  |
 | amr-sample-tree-summary | AMR summary + sample tree | composite |  |  | amr-cooccurrence |
 | snp-tree-metadata | SNP tree with species colour | figure | parent, child, branch_length, species | is_tip, serotype, st |  |
 | amr-tree-metadata-summary | AMR summary + species-coloured sample tree | composite |  |  | amr-cooccurrence |
+| differential-volcano | Differential abundance volcano | figure | difference, neg_log10_p, significant | feature, p_value, p_adjusted |  |
 
 ## Workflow recipes (Snakemake)
 

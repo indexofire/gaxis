@@ -115,10 +115,11 @@ description = "Mean difference per feature (differential-abundance output)."
 chart_type = "bar"
 x = "feature"
 y = "difference"
+hue = "significant"
 preset = "asm"
 rotate_labels = 45
-required = ["feature", "difference"]
-optional = ["mean_a", "mean_b", "p_value", "p_adjusted"]
+required = ["feature", "difference", "significant"]
+optional = ["mean_a", "mean_b", "p_value", "p_adjusted", "neg_log10_p"]
 
 [[recipe]]
 id = "pcoa-grouped-scatter"
@@ -186,3 +187,16 @@ panels = [
   { recipe = "amr-prevalence-bar", label = "C" },
   { recipe = "amr-class-prevalence", label = "D", input_key = "nodes" },
 ]
+
+
+[[recipe]]
+id = "differential-volcano"
+title = "Differential abundance volcano"
+description = "Difference vs -log10(p), coloured by BH significance."
+chart_type = "scatter"
+x = "difference"
+y = "neg_log10_p"
+hue = "significant"
+preset = "asm"
+required = ["difference", "neg_log10_p", "significant"]
+optional = ["feature", "p_value", "p_adjusted"]

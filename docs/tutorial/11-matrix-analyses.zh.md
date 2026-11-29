@@ -47,7 +47,16 @@ pixi run gaxis recipe render differential-bar \
   --data data/analysis/<run>/differential.csv --out data/figures --rotate-labels 45
 ```
 
-输出：两组均值、差值、置换 p、BH 校正 p。条形图只画差值；显著性应写进图注，默认不画星号。
+输出：两组均值、差值、置换 p、BH 校正 p、`neg_log10_p`、`significant`
+（`p_adjusted <= --alpha`，默认 0.05）。两个图 recipe：
+
+```bash
+pixi run gaxis recipe render differential-bar --data .../differential.csv
+pixi run gaxis recipe render differential-volcano --data .../differential.csv
+```
+
+`differential-bar` 按显著性给差值着色；`differential-volcano` 画差值 vs `-log10(p)`，同样按显著性
+着色。不伪造星号；阈值记录在 `analysis.json`。
 
 ## 浏览 recipe
 
