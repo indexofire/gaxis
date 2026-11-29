@@ -246,7 +246,22 @@ AMR class 调色板；树图例会显示实际列名（`st`、`source` 等）。
 每个面板都有自己的 `figure.py`/`figure.R`、`manifest.json`、`data.sha256` 与 `code_sha256`；
 composition manifest 把面板串起来。交付物是整个目录，而不是单独一张 PNG。
 
-### 5.4 等价的手动 MCP 调用
+### 5.4 Web AI 助手
+
+内置 Web 助手（pydantic-ai）现在通过 `_GaxisChatTooling` 注册与 MCP 适配器同名
+（`bacmap_chart_*`）的 gaxis 工具：
+
+- 设置 `BACMAP_GAXIS_URL` 后，所有角色都可用 D1 gaxis 工具；
+- D3 工具（`render_chart_from_data`、`render_figure_recipe`、`compose_panels` 等）要求可信角色
+  （`can_read_all`）且上限 ≥ D3；
+- `bacmap_chart_amr_summary` 还会校验非管理员操作者是否拥有该 run；
+- `ingest_paper` 与 `reproduce_chart_code` 故意**不**在聊天中注册：它们是长时网络/沙箱任务，
+  应走 plan/task 审批。
+
+因此助手可以处理“给 run X 画 AMR 总结图”这类请求。聊天目前仍缺 CSV 附件上传和内嵌图卡
+（下一阶段；结果暂以工具 JSON + 路径显示）。
+
+### 5.5 等价的手动 MCP 调用
 
 复合工具只是方便，不是魔法。同样结果可以显式完成：
 

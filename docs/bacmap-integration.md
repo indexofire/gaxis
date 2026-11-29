@@ -256,7 +256,23 @@ Each panel has its own `figure.py`/`figure.R`, `manifest.json`, `data.sha256` an
 the composition manifest ties the panels together. Treat this directory, not the PNG alone, as the
 deliverable.
 
-### 5.4 Raw MCP equivalent
+### 5.4 Web AI assistant
+
+The built-in Web assistant (pydantic-ai) now registers the same gaxis tools as the MCP
+adapter, under the same names (`bacmap_chart_*`), through `_GaxisChatTooling`:
+
+- D1 gaxis tools are available to all roles when `BACMAP_GAXIS_URL` is set;
+- D3 tools (`render_chart_from_data`, `render_figure_recipe`, `compose_panels`, …) require a
+  trusted role (`can_read_all`) and a ceiling ≥ D3;
+- `bacmap_chart_amr_summary` additionally checks that a non-admin actor owns the run;
+- `ingest_paper` and `reproduce_chart_code` are deliberately **not** registered in chat: they are
+  long network/sandbox jobs and belong in a plan/task with approval.
+
+The assistant can therefore answer "draw the AMR summary for run X" by calling the composed tool.
+Still missing from chat: CSV attachment upload and an inline figure card (next phase; results
+currently appear as tool JSON with paths).
+
+### 5.5 Raw MCP equivalent
 
 The composed tool is convenient, but it is not magic. The same result can be produced explicitly:
 
