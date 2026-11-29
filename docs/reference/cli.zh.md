@@ -3,8 +3,8 @@
 所有命令通过 `pixi run gaxis …` 运行（也可以直接调用已安装的 `gaxis`）。
 CLI 与 gmlst / gspec / bacmap 保持同一套界面约定：
 
-- 每个命令都有 `-h` / `--help`，根命令有 `-V` / `--version`；
-- 直接运行 `gaxis` 或 `gaxis <组>` 打印帮助并退出 `0`；
+- 原生 Click 帮助（`Usage:` / `Options:` / `Commands:`），每个命令都有 `-h` / `--help`；
+- 根命令有 `-V` / `--version`；直接运行 `gaxis` 打印帮助并退出 `0`；
 - 人类可读输出是 Rich 表格；`--json`（别名 `-J`）在 stdout 输出纯 JSON；
 - 失败时 stderr 打印 `{"code", "message", "hint?"}`，退出码非 0。
 

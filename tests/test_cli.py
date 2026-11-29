@@ -60,6 +60,9 @@ def test_house_cli_conventions() -> None:
     bare = runner.invoke(app, [])
     assert bare.exit_code == 0
     assert "Usage:" in bare.stdout
+    assert "Options:" in bare.stdout
+    assert "<bool>" not in bare.stdout
+    assert "╭" not in bare.stdout
     help_short = runner.invoke(app, ["presets", "-h"])
     assert help_short.exit_code == 0
     assert "Journal presets" in help_short.stdout or "List journal presets" in help_short.stdout

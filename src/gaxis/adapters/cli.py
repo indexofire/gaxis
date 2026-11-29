@@ -30,7 +30,11 @@ CONTEXT_SETTINGS = {"help_option_names": ["-h", "--help"], "max_content_width": 
 
 
 class GaxisTyper(typer.Typer):
-    """Typer with the shared gmlst/gspec/bacmap help conventions."""
+    """Typer with native Click help (no Rich help panels)."""
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        kwargs.setdefault("rich_markup_mode", None)
+        super().__init__(*args, **kwargs)
 
     def command(self, *args: Any, **kwargs: Any) -> Any:
         kwargs.setdefault("context_settings", CONTEXT_SETTINGS)
@@ -48,6 +52,7 @@ app = GaxisTyper(
     no_args_is_help=False,
     invoke_without_command=True,
     context_settings=CONTEXT_SETTINGS,
+    rich_markup_mode=None,
     help="gaxis — publication-grade figures, and the code that makes them",
 )
 
