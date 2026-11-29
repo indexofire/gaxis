@@ -131,3 +131,30 @@ hue = "group"
 preset = "asm"
 required = ["axis1", "axis2", "group"]
 optional = ["sample", "explained_1", "explained_2"]
+
+[[recipe]]
+id = "snp-tree-plain"
+title = "SNP tree (no tip metadata)"
+description = "Tree from newick-to-table when tip metadata is unavailable."
+chart_type = "tree"
+x = "parent"
+y = "child"
+weight = "branch_length"
+preset = "asm"
+required = ["parent", "child", "branch_length"]
+optional = ["is_tip"]
+
+[[recipe]]
+id = "amr-sample-tree-summary"
+title = "AMR summary + sample tree"
+description = "Network + plain sample tree + prevalence; for bacmap cgMLST trees."
+kind = "composite"
+layout = "2x2"
+preset = "asm"
+analysis = "amr-cooccurrence"
+panels = [
+  { recipe = "amr-network", label = "A", legend = false },
+  { recipe = "snp-tree-plain", label = "B", input_key = "tree_edges" },
+  { recipe = "amr-prevalence-bar", label = "C" },
+  { recipe = "amr-class-prevalence", label = "D", input_key = "nodes" },
+]

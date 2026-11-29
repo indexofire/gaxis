@@ -24,6 +24,8 @@
 | pcoa-scatter | PCoA ordination | figure | axis1, axis2 | sample, explained_1, explained_2 |  |
 | differential-bar | Differential abundance | figure | feature, difference | mean_a, mean_b, p_value, p_adjusted |  |
 | pcoa-grouped-scatter | PCoA ordination with groups | figure | axis1, axis2, group | sample, explained_1, explained_2 |  |
+| snp-tree-plain | SNP tree (no tip metadata) | figure | parent, child, branch_length | is_tip |  |
+| amr-sample-tree-summary | AMR summary + sample tree | composite |  |  | amr-cooccurrence |
 
 ## Workflow recipes (Snakemake)
 
