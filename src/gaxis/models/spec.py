@@ -41,6 +41,8 @@ class ChartSpec(BaseModel):
     color_map: dict[str, str] = Field(default_factory=dict)
     rotate_labels: int = Field(default=0, ge=0, le=90)
     legend: bool = True
+    hlines: list[float] = Field(default_factory=list)
+    vlines: list[float] = Field(default_factory=list)
     title: str | None = None
     xlabel: str | None = None
     ylabel: str | None = None

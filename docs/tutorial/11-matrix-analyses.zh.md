@@ -56,7 +56,8 @@ pixi run gaxis recipe render differential-volcano --data .../differential.csv
 ```
 
 `differential-bar` 按显著性给差值着色；`differential-volcano` 画差值 vs `-log10(p)`，同样按显著性
-着色。不伪造星号；阈值记录在 `analysis.json`。
+着色，并在 `-log10(0.05)=1.30103` 与 `difference=0` 画虚线参考线（recipe 默认，可用
+`--hline/--vline` 覆盖）。不伪造星号；阈值记录在 `analysis.json`。
 
 ## 浏览 recipe
 

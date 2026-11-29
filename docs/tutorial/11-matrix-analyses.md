@@ -58,8 +58,9 @@ pixi run gaxis recipe render differential-volcano --data .../differential.csv
 ```
 
 `differential-bar` colours the difference by significance; `differential-volcano` plots
-difference vs `-log10(p)`, also coloured by significance. No stars are invented; the threshold
-is in `analysis.json`.
+difference vs `-log10(p)`, coloured by significance, with dashed reference lines at
+`-log10(0.05) = 1.30103` and `difference = 0` (recipe defaults; override with `--hline/--vline`).
+No stars are invented; the threshold is in `analysis.json`.
 
 ## Discover recipes
 

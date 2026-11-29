@@ -35,6 +35,8 @@ SPEC <- list(
   color_map = @COLOR_MAP@,
   rotate_labels = @ROTATE_LABELS@,
   legend = @LEGEND@,
+  hlines = c(@HLINES@),
+  vlines = c(@VLINES@),
   title = @TITLE@,
   xlabel = @XLABEL@,
   ylabel = @YLABEL@,
@@ -136,6 +138,18 @@ update_geom_defaults("errorbar", list(linewidth = pt_to_lwd(0.5)))
 # Panel composition (M4): sourcing with GAXIS_PANEL_SOURCE=1 yields `p` without
 # writing files, so patchwork/cowplot can arrange panels without re-rendering them.
 save_all <- function(plot) {
+  if (length(SPEC$hlines) > 0) {
+    plot <- plot + geom_hline(
+      yintercept = SPEC$hlines, linetype = "dashed", linewidth = pt_to_lwd(0.4),
+      colour = "grey50"
+    )
+  }
+  if (length(SPEC$vlines) > 0) {
+    plot <- plot + geom_vline(
+      xintercept = SPEC$vlines, linetype = "dashed", linewidth = pt_to_lwd(0.4),
+      colour = "grey50"
+    )
+  }
   dir.create(OUT_DIR, recursive = TRUE, showWarnings = FALSE)
   for (fmt in SPEC$formats) {
     target <- file.path(OUT_DIR, paste0(STEM, ".", fmt))

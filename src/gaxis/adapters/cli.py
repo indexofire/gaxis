@@ -117,7 +117,7 @@ def palettes(as_json: bool = typer.Option(False, "--json")) -> None:
 
 @app.command()
 def tools(as_json: bool = typer.Option(True, "--json/--table")) -> None:
-    """Print the frozen MCP tool contract (v3.1) with data classes."""
+    """Print the frozen MCP tool contract (v3.2) with data classes."""
     catalog = service.tool_catalog()
     if as_json:
         _echo_json(catalog)
@@ -703,6 +703,12 @@ def render_cmd(
     ),
     rotate_labels: int = typer.Option(0, "--rotate-labels", help="x tick label angle (0-90)"),
     no_legend: bool = typer.Option(False, "--no-legend", help="hide the legend"),
+    hline: list[float] | None = typer.Option(
+        None, "--hline", help="horizontal reference line (repeatable)"
+    ),
+    vline: list[float] | None = typer.Option(
+        None, "--vline", help="vertical reference line (repeatable)"
+    ),
     backend: str = typer.Option("python", "--backend", help="python (matplotlib) or r (ggplot2)"),
     preset: str = typer.Option("default", "--preset", "-p"),
     palette: str | None = typer.Option(None, "--palette"),

@@ -34,6 +34,8 @@ class FigureRecipe(BaseModel):
     annotations: list[str] = Field(default_factory=list)
     preset: str = "default"
     rotate_labels: int = 0
+    hlines: list[float] = Field(default_factory=list)
+    vlines: list[float] = Field(default_factory=list)
     analysis_recipe: str | None = None
     analysis_output: str | None = None
     analysis_params: AmrCooccurrenceParams | None = None

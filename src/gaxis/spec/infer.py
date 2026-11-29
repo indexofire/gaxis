@@ -64,6 +64,8 @@ def infer_spec(
     color_map: dict[str, str] | None = None,
     rotate_labels: int = 0,
     legend: bool = True,
+    hlines: list[float] | None = None,
+    vlines: list[float] | None = None,
     preset: str = "default",
     palette: str | None = None,
     backend: str = "python",
@@ -101,6 +103,8 @@ def infer_spec(
         color_map=dict(color_map or {}),
         rotate_labels=rotate_labels,
         legend=legend,
+        hlines=list(hlines or []),
+        vlines=list(vlines or []),
         title=title,
         xlabel=(
             None

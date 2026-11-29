@@ -198,5 +198,7 @@ x = "difference"
 y = "neg_log10_p"
 hue = "significant"
 preset = "asm"
+hlines = [1.30103]
+vlines = [0.0]
 required = ["difference", "neg_log10_p", "significant"]
 optional = ["feature", "p_value", "p_adjusted"]

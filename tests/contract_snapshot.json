@@ -1,5 +1,5 @@
 {
-  "contract_version": "v3.1",
+  "contract_version": "v3.2",
   "tools": {
     "adapt_chart_code": {
       "data_class": "D3",
@@ -160,6 +160,7 @@
         "dpi",
         "formats",
         "height_mm",
+        "hlines",
         "hue",
         "legend",
         "out_dir",
@@ -168,6 +169,7 @@
         "rotate_labels",
         "source_asset",
         "title",
+        "vlines",
         "weight",
         "width_mm",
         "x",

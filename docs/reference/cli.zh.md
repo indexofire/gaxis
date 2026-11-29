@@ -25,7 +25,7 @@
 | 选项 | 说明 |
 |---|---|
 | `--chart {bar,stacked_bar,line,scatter,box,heatmap,network,tree}` | 图型（默认由数据推断；network/tree 需显式指定） |
-| `--x/--y/--hue/--yerr/--weight/--annotation/--color-map/--rotate-labels` | 编码列名；`--color-map` 是类别→hex JSON；`--rotate-labels` 是 x 刻度旋转角度 |
+| `--x/--y/--hue/--yerr/--weight/--annotation/--color-map/--rotate-labels/--hline/--vline` | 编码列名；颜色映射、刻度角度、参考线 |
 | `--backend python\|r` | matplotlib 或 ggplot2 |
 | `--preset NAME` | 期刊预设（默认 `default`） |
 | `--palette NAME` | 覆盖预设调色板 |

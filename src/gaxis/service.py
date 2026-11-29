@@ -828,6 +828,8 @@ def render(request: RenderRequest, *, execute: bool = True) -> RenderResult:
         color_map=dict(request.color_map),
         rotate_labels=request.rotate_labels,
         legend=request.legend,
+        hlines=list(request.hlines),
+        vlines=list(request.vlines),
         title=request.title,
         xlabel=request.xlabel,
         ylabel=request.ylabel,
@@ -1535,6 +1537,8 @@ def _recipe_spec(
         "annotations": list(recipe.annotations),
         "color_map": dict(color_map),
         "rotate_labels": recipe.rotate_labels,
+        "hlines": list(recipe.hlines),
+        "vlines": list(recipe.vlines),
     }
     if panel is not None:
         if panel.annotations is not None:

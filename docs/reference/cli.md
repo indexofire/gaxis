@@ -25,7 +25,7 @@ Profile a table: column types, cardinality, unit hints, recommended chart types.
 | Option | Description |
 |---|---|
 | `--chart {bar,stacked_bar,line,scatter,box,heatmap,network,tree}` | Chart type (inferred; network/tree must be explicit) |
-| `--x/--y/--hue/--yerr/--weight/--annotation/--color-map/--rotate-labels` | Encoded columns; `--color-map` is category→hex JSON; `--rotate-labels` is an x tick angle |
+| `--x/--y/--hue/--yerr/--weight/--annotation/--color-map/--rotate-labels/--hline/--vline` | Encoded columns; colour map, label angle, and reference lines |
 | `--backend python\|r` | matplotlib or ggplot2 |
 | `--preset NAME` | Journal preset (default `default`) |
 | `--palette NAME` | Override the preset palette |
