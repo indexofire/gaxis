@@ -106,8 +106,9 @@ The tree/network share the AMR class palette automatically. Layout is 2×2 with 
 network, tree, per-gene prevalence, per-class prevalence.
 
 When the bacmap run contains a cgMLST tree (`cgmlst/*/core.treefile`), the host tool converts it
-with `newick-to-table` and uses the plain sample-tree composite automatically — no
-`--tree-edges` needed. The example below is a real bacmap cgMLST run with AMR calls.
+with `newick-to-table` (joining `species`/`serotype`/`st` from the run summaries) and uses the
+species-coloured composite; no `--tree-edges` needed. If summaries are absent it falls back to a
+plain tree. The example below is a real bacmap cgMLST run with AMR calls.
 
 ![tree composite example](/gaxis/assets/example-amr-tree-summary.png)
 

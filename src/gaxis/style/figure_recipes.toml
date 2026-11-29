@@ -158,3 +158,31 @@ panels = [
   { recipe = "amr-prevalence-bar", label = "C" },
   { recipe = "amr-class-prevalence", label = "D", input_key = "nodes" },
 ]
+
+[[recipe]]
+id = "snp-tree-metadata"
+title = "SNP tree with species colour"
+description = "Sample tree with a metadata colour band (newick-to-table --metadata)."
+chart_type = "tree"
+x = "parent"
+y = "child"
+weight = "branch_length"
+hue = "species"
+preset = "asm"
+required = ["parent", "child", "branch_length", "species"]
+optional = ["is_tip", "serotype", "st"]
+
+[[recipe]]
+id = "amr-tree-metadata-summary"
+title = "AMR summary + species-coloured sample tree"
+description = "Network + sample tree coloured by species + prevalence; bacmap cgMLST runs."
+kind = "composite"
+layout = "2x2"
+preset = "asm"
+analysis = "amr-cooccurrence"
+panels = [
+  { recipe = "amr-network", label = "A", legend = false },
+  { recipe = "snp-tree-metadata", label = "B", input_key = "tree_edges" },
+  { recipe = "amr-prevalence-bar", label = "C" },
+  { recipe = "amr-class-prevalence", label = "D", input_key = "nodes" },
+]

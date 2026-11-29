@@ -101,7 +101,8 @@ AMR 分析提供网络与流行率面板，`tree_edges` 提供树；树和网络
 布局 2×2，A/B/C/D 分别为：网络、树、基因流行率、类别流行率。
 
 如果 bacmap run 里有 cgMLST 树（`cgmlst/*/core.treefile`），宿主工具会自动用
-`newick-to-table` 转换并采用无注释的样本树复合 recipe，无需提供 `--tree-edges`。
+`newick-to-table` 转换并合并 summary 里的 `species`/`serotype`/`st`，采用按 species 着色的
+样本树复合 recipe，无需提供 `--tree-edges`；没有 summary 时退回无注释树。
 下图为真实 bacmap cgMLST run + AMR 调用。
 
 ![三面板示例](/gaxis/assets/example-amr-tree-summary.png)

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -209,7 +210,12 @@ def run_newick_to_table(
         for edge in edges:
             if not edge["is_tip"]:
                 continue
-            values = metadata.get(str(edge["child"]), {})
+            key = str(edge["child"])
+            values = metadata.get(key)
+            if values is None:
+                # chewBBACA/cgMLST duplicate tips carry a "___N_" suffix
+                stripped = re.sub(r"___\d+_?$", "", key)
+                values = metadata.get(stripped, {})
             for column in metadata_columns:
                 edge[column] = values.get(column, "")
         unmatched = sorted(tips - set(metadata))

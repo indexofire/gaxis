@@ -131,3 +131,14 @@ def test_multiple_annotation_columns_render_in_both_backends(tmp_path: Path) -> 
             )
         )
         assert result.lint.ok, result.lint.format_text()
+
+
+def test_metadata_matches_chewbacca_tip_suffixes(tmp_path: Path) -> None:
+    tree = tmp_path / "tree.nwk"
+    tree.write_text("(A___10_:0.1,B___2_:0.2)root;", encoding="utf-8")
+    metadata = tmp_path / "meta.csv"
+    metadata.write_text("sample,species\nA,Species_a\nB,Species_b\n", encoding="utf-8")
+    run = run_newick_to_table(tree, out_dir=tmp_path / "out", metadata_path=metadata)
+    text = Path(run.outputs["tree_edges"]).read_text(encoding="utf-8")
+    assert "Species_a" in text
+    assert "Species_b" in text

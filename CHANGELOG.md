@@ -28,6 +28,9 @@ Format: keep-a-changelog-ish. Versions follow `pyproject.toml`.
 
 - **Recipe catalog**: `gaxis recipe catalog` prints/writes one Markdown or HTML page covering
   analysis, figure and workflow recipes (input contracts, parameters, outputs).
+- **bacmap auto tree + species**: the composed tool now exports run metadata (species/serotype/ST)
+  and uses `amr-tree-metadata-summary` so the sample tree is coloured by species; chewBBACA
+  `___N_` tip suffixes are matched to sample IDs.
 - **bacmap auto tree**: the composed `bacmap_chart_amr_summary` tool converts a run's cgMLST
   `core.treefile` with `newick-to-table` and renders the plain sample-tree composite when no
   `tree_edges_path` is given.
