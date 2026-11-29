@@ -7,7 +7,7 @@ Format: keep-a-changelog-ish. Versions follow `pyproject.toml`.
 ### Added
 
 - **House CLI style (gmlst / gspec / bacmap)**: native Click help (no `<bool>` type column),
-  Rich tables for config, presets, palettes, tools,
+  full-width Rich tables with the same thin `box.SQUARE` border as gmlst/bacmap (header `bold cyan`) for config, presets, palettes, tools,
   describe/plan/ingest/manifest, KB search, analysis/recipe lists, queue status, lint and health;
   `-h/--help` everywhere, `-V/--version`, bare `gaxis` help exit 0, `--json/-J` machine output,
   and stderr spinners around long renders. `gaxis tools` is now a table by default; hosts use

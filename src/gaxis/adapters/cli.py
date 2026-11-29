@@ -146,6 +146,7 @@ def presets(as_json: bool = typer.Option(False, "--json", "-J", help="machine-re
                 ]
                 for row in rows
             ],
+            ratios=[3, 2, 2, 2, 1, 5],
         )
     )
 
@@ -179,6 +180,7 @@ def palettes(as_json: bool = typer.Option(False, "--json", "-J")) -> None:
                 for row in payload
             ],
             styles=[None, None, None, "dim"],
+            ratios=[2, 1, 6, 5],
         )
     )
 
@@ -205,6 +207,7 @@ def tools(as_json: bool = typer.Option(False, "--json/--table")) -> None:
                 for spec in catalog
             ],
             styles=[None, None, None, None, "dim"],
+            ratios=[3, 1, 1, 2, 8],
         )
     )
 
@@ -1201,6 +1204,7 @@ def analysis_list(as_json: bool = typer.Option(False, "--json", "-J")) -> None:
                 for recipe in recipes
             ],
             styles=[None, None, None, None, "dim"],
+            ratios=[2, 3, 4, 3, 6],
         )
     )
 
@@ -1228,6 +1232,7 @@ def analysis_workflows_cmd(as_json: bool = typer.Option(False, "--json", "-J")) 
                 for workflow in workflows
             ],
             styles=[None, None, None, None, None, "dim"],
+            ratios=[2, 1, 3, 3, 3, 6],
         )
     )
 
@@ -1403,6 +1408,7 @@ def recipe_list(
                 for recipe in result.recipes
             ],
             styles=[None, None, None, None, None, "dim"],
+            ratios=[3, 2, 1, 4, 4, 6],
         )
     )
 
@@ -1747,6 +1753,7 @@ def health(as_json: bool = typer.Option(False, "--json", "-J")) -> None:
                 "Stages",
                 ["stage", "state"],
                 [[name, state] for name, state in status.stages.items()],
+                ratios=[2, 5],
             )
         )
 

@@ -31,7 +31,7 @@ console = Console(highlight=False, width=_width())
 err_console = Console(stderr=True, highlight=False, width=_width())
 status_console = Console(stderr=True, highlight=False)
 
-TABLE_BOX = box.MINIMAL_HEAVY_HEAD
+TABLE_BOX = box.SQUARE
 HEADER_STYLE = "bold cyan"
 DIM = "dim"
 
@@ -51,21 +51,23 @@ def table(
     rows: Sequence[Sequence[Any]],
     *,
     styles: Sequence[str | None] | None = None,
+    ratios: Sequence[int] | None = None,
     caption: str | None = None,
 ) -> Table:
-    """Build the shared table shape: minimal heavy header, cyan labels."""
+    """Build the shared table shape: full thin border, cyan labels, full width."""
     grid = Table(
         title=title,
         box=TABLE_BOX,
         header_style=HEADER_STYLE,
         padding=(0, 1),
         show_lines=False,
-        expand=False,
+        expand=True,
         caption=caption,
     )
     for index, header in enumerate(columns):
         style = styles[index] if styles and index < len(styles) else None
-        grid.add_column(header, style=style, overflow="fold")
+        ratio = ratios[index] if ratios and index < len(ratios) else None
+        grid.add_column(header, style=style, overflow="fold", ratio=ratio)
     for row in rows:
         grid.add_row(*(_cell(value) for value in row))
     return grid
@@ -147,7 +149,12 @@ def lint_table(report: Any, title: str = "Lint") -> Table:
                 issue.subject or "-",
             ]
         )
-    return table(title, ["severity", "code", "message", "subject"], rows)
+    return table(
+        title,
+        ["severity", "code", "message", "subject"],
+        rows,
+        ratios=[1, 1, 8, 3],
+    )
 
 
 def print_lint(report: Any, title: str = "Lint") -> None:

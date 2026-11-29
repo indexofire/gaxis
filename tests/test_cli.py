@@ -82,3 +82,5 @@ def test_presets_render_a_table() -> None:
     assert result.exit_code == 0
     assert "single (mm)" in result.stdout
     assert "journal" in result.stdout
+    assert "┌" in result.stdout
+    assert "└" in result.stdout
