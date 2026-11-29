@@ -34,6 +34,7 @@ SPEC <- list(
   annotations = c(@ANNOTATIONS@),
   color_map = @COLOR_MAP@,
   rotate_labels = @ROTATE_LABELS@,
+  legend = @LEGEND@,
   title = @TITLE@,
   xlabel = @XLABEL@,
   ylabel = @YLABEL@,
@@ -43,7 +44,7 @@ SPEC <- list(
 
 COLORS <- c(@COLORS@)
 FILL_VALUES <- if (is.null(SPEC$hue)) COLORS[1] else COLORS
-LEGEND_POSITION <- if (is.null(SPEC$hue)) "none" else "right"
+LEGEND_POSITION <- if (is.null(SPEC$hue) || !SPEC$legend) "none" else "right"
 DODGE <- if (is.null(SPEC$hue)) "identity" else position_dodge(width = 0.8)
 # labs() with NULL labels would be dropped by ggplot2, so filter them out explicitly.
 LABS <- do.call(

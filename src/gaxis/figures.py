@@ -42,6 +42,10 @@ def load_figure_recipes() -> list[FigureRecipe]:
                         recipe_id=panel["recipe"],
                         label=panel.get("label", ""),
                         input_key=panel.get("input_key"),
+                        preset=panel.get("preset"),
+                        annotations=panel.get("annotations"),
+                        legend=panel.get("legend"),
+                        rotate_labels=panel.get("rotate_labels"),
                     )
                     for panel in entry.get("panels", [])
                 ],

@@ -89,9 +89,12 @@ p <- ggplot() +
     } } +
   { if (length(groups) == 0) NULL else
       list(
-        scale_fill_manual(values = group_colors, name = "class"),
-        guides(fill = guide_legend(ncol = 2)),
-        theme(legend.position = "bottom")
+        scale_fill_manual(
+          values = group_colors,
+          name = "class",
+          guide = if (SPEC$legend) guide_legend(ncol = 2) else "none"
+        ),
+        theme(legend.position = if (SPEC$legend) "bottom" else "none")
       ) } +
   geom_text(
     data = pos,

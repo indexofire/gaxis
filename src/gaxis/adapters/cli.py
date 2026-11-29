@@ -117,7 +117,7 @@ def palettes(as_json: bool = typer.Option(False, "--json")) -> None:
 
 @app.command()
 def tools(as_json: bool = typer.Option(True, "--json/--table")) -> None:
-    """Print the frozen MCP tool contract (v3.0) with data classes."""
+    """Print the frozen MCP tool contract (v3.1) with data classes."""
     catalog = service.tool_catalog()
     if as_json:
         _echo_json(catalog)
@@ -702,6 +702,7 @@ def render_cmd(
         None, "--color-map", help="JSON object mapping category -> hex colour"
     ),
     rotate_labels: int = typer.Option(0, "--rotate-labels", help="x tick label angle (0-90)"),
+    no_legend: bool = typer.Option(False, "--no-legend", help="hide the legend"),
     backend: str = typer.Option("python", "--backend", help="python (matplotlib) or r (ggplot2)"),
     preset: str = typer.Option("default", "--preset", "-p"),
     palette: str | None = typer.Option(None, "--palette"),
@@ -1026,22 +1027,43 @@ def analysis_run_cmd(
     min_prevalence: float = typer.Option(0.05, "--min-prevalence"),
     min_support: int = typer.Option(2, "--min-support"),
     weight: str = typer.Option("jaccard", "--weight", help="jaccard | count"),
+    permutations: int = typer.Option(999, "--permutations"),
+    dimensions: int = typer.Option(2, "--dimensions"),
+    group_a: str | None = typer.Option(None, "--group-a"),
+    group_b: str | None = typer.Option(None, "--group-b"),
     as_json: bool = typer.Option(False, "--json"),
 ) -> None:
     """Run an analysis recipe on a user table (no bioinformatics re-computation)."""
-    from ..models.analysis import AmrCooccurrenceParams
+    from ..models.analysis import (
+        AmrCooccurrenceParams,
+        DifferentialParams,
+        MantelParams,
+        PcoaParams,
+    )
 
+    params: Any = None
+    if recipe == "amr-cooccurrence":
+        params = AmrCooccurrenceParams(
+            min_prevalence=min_prevalence,
+            min_support=min_support,
+            weight=weight,  # type: ignore[arg-type]
+        )
+    elif recipe == "mantel":
+        params = MantelParams(permutations=permutations)
+    elif recipe == "pcoa":
+        params = PcoaParams(dimensions=dimensions)
+    elif recipe == "differential-abundance":
+        if not group_a or not group_b:
+            _fail(GaxisError("bad_parameter", "differential needs --group-a and --group-b"))
+            return
+        params = DifferentialParams(permutations=permutations, group_a=group_a, group_b=group_b)
     try:
         run = service.analysis_run(
             recipe,
             input_path=input,
             out_dir=out,
             metadata_path=metadata,
-            params=AmrCooccurrenceParams(
-                min_prevalence=min_prevalence,
-                min_support=min_support,
-                weight=weight,  # type: ignore[arg-type]
-            ),
+            params=params,
         )
     except GaxisError as exc:
         _fail(exc)

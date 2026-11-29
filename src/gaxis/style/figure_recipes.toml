@@ -54,7 +54,7 @@ layout = "1x2"
 preset = "asm"
 analysis = "amr-cooccurrence"
 panels = [
-  { recipe = "amr-network", label = "A" },
+  { recipe = "amr-network", label = "A", legend = false },
   { recipe = "amr-prevalence-bar", label = "B" },
 ]
 
@@ -67,7 +67,7 @@ layout = "2x2"
 preset = "asm"
 analysis = "amr-cooccurrence"
 panels = [
-  { recipe = "amr-network", label = "A" },
+  { recipe = "amr-network", label = "A", legend = false },
   { recipe = "snp-tree", label = "B", input_key = "tree_edges" },
   { recipe = "amr-prevalence-bar", label = "C" },
   { recipe = "amr-class-prevalence", label = "D", input_key = "nodes" },
@@ -85,3 +85,37 @@ preset = "asm"
 rotate_labels = 45
 required = ["gene_class", "prevalence"]
 optional = ["gene", "samples"]
+
+[[recipe]]
+id = "mantel-scatter"
+title = "Mantel distance scatter"
+description = "Pairwise distances from two matrices (mantel recipe output)."
+chart_type = "scatter"
+x = "distance_a"
+y = "distance_b"
+preset = "asm"
+required = ["distance_a", "distance_b"]
+optional = ["sample_a", "sample_b"]
+
+[[recipe]]
+id = "pcoa-scatter"
+title = "PCoA ordination"
+description = "First two PCoA axes (pcoa recipe output)."
+chart_type = "scatter"
+x = "axis1"
+y = "axis2"
+preset = "asm"
+required = ["axis1", "axis2"]
+optional = ["sample", "explained_1", "explained_2"]
+
+[[recipe]]
+id = "differential-bar"
+title = "Differential abundance"
+description = "Mean difference per feature (differential-abundance output)."
+chart_type = "bar"
+x = "feature"
+y = "difference"
+preset = "asm"
+rotate_labels = 45
+required = ["feature", "difference"]
+optional = ["mean_a", "mean_b", "p_value", "p_adjusted"]

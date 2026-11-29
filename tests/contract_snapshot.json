@@ -1,5 +1,5 @@
 {
-  "contract_version": "v3.0",
+  "contract_version": "v3.1",
   "tools": {
     "adapt_chart_code": {
       "data_class": "D3",
@@ -161,6 +161,7 @@
         "formats",
         "height_mm",
         "hue",
+        "legend",
         "out_dir",
         "palette",
         "preset",

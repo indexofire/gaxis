@@ -1,4 +1,4 @@
-"""MCP tool contract v3.0 — frozen surface between the kernel and every host.
+"""MCP tool contract v3.1 — frozen surface between the kernel and every host.
 
 Seven tools, one core. Hosts (bacmap, DSH, Pi, Hermes, CLI) only translate; the
 kernel never learns about a host SDK (ADR-05). Every tool declares its data
@@ -61,6 +61,7 @@ class RenderRequest(BaseModel):
     annotations: list[str] = Field(default_factory=list)
     color_map: dict[str, str] = Field(default_factory=dict)
     rotate_labels: int = Field(default=0, ge=0, le=90)
+    legend: bool = True
     title: str | None = None
     xlabel: str | None = None
     ylabel: str | None = None
@@ -88,6 +89,7 @@ class RenderRequest(BaseModel):
             annotations=list(self.annotations),
             color_map=dict(self.color_map),
             rotate_labels=self.rotate_labels,
+            legend=self.legend,
             title=self.title,
             xlabel=self.xlabel,
             ylabel=self.ylabel,

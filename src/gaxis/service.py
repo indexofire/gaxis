@@ -32,7 +32,10 @@ from .analysis import (
     list_recipes,
     list_workflows,
     run_amr_cooccurrence,
+    run_differential,
+    run_mantel,
     run_newick_to_table,
+    run_pcoa,
     scaffold_snp_tree,
 )
 from .compose import collect_panels, compose_panels, page_geometry
@@ -49,7 +52,13 @@ from .kb.gbrain import GbrainCLI
 from .kb.ingest import IngestSummary, KbIngestor
 from .kb.names import template_slug
 from .kb.search import search_assets
-from .models.analysis import AmrCooccurrenceParams, AnalysisRun
+from .models.analysis import (
+    AmrCooccurrenceParams,
+    AnalysisRun,
+    DifferentialParams,
+    MantelParams,
+    PcoaParams,
+)
 from .models.composition import CompositionManifest
 from .models.lint import LintReport
 from .models.manifest import FigureManifest, FigureSource, OutputFile
@@ -58,6 +67,7 @@ from .models.recipe import (
     FigureRecipe,
     ListFigureRecipesRequest,
     ListFigureRecipesResult,
+    PanelSpec,
     RenderFigureRecipeRequest,
     RenderFigureRecipeResult,
 )
@@ -817,6 +827,7 @@ def render(request: RenderRequest, *, execute: bool = True) -> RenderResult:
         annotations=list(request.annotations),
         color_map=dict(request.color_map),
         rotate_labels=request.rotate_labels,
+        legend=request.legend,
         title=request.title,
         xlabel=request.xlabel,
         ylabel=request.ylabel,
@@ -1505,6 +1516,7 @@ def _recipe_spec(
     color_map: dict[str, str],
     width_mm: float | None = None,
     height_mm: float | None = None,
+    panel: PanelSpec | None = None,
 ):
     if recipe.chart_type is None:
         raise GaxisError("invalid_recipe", f"{recipe.recipe_id} has no chart_type")
@@ -1519,13 +1531,19 @@ def _recipe_spec(
         width_mm=width_mm,
         height_mm=height_mm,
     )
-    return spec.model_copy(
-        update={
-            "annotations": list(recipe.annotations),
-            "color_map": dict(color_map),
-            "rotate_labels": recipe.rotate_labels,
-        }
-    )
+    updates: dict[str, Any] = {
+        "annotations": list(recipe.annotations),
+        "color_map": dict(color_map),
+        "rotate_labels": recipe.rotate_labels,
+    }
+    if panel is not None:
+        if panel.annotations is not None:
+            updates["annotations"] = list(panel.annotations)
+        if panel.legend is not None:
+            updates["legend"] = panel.legend
+        if panel.rotate_labels is not None:
+            updates["rotate_labels"] = panel.rotate_labels
+    return spec.model_copy(update=updates)
 
 
 def _render_recipe_single(
@@ -1538,6 +1556,7 @@ def _render_recipe_single(
     width_mm: float | None = None,
     height_mm: float | None = None,
     dry_run: bool = False,
+    panel: PanelSpec | None = None,
 ):
     schema = describe_data(str(data_path))
     missing = [name for name in recipe.required_columns if not schema.has(name)]
@@ -1554,6 +1573,7 @@ def _render_recipe_single(
         color_map=color_map,
         width_mm=width_mm,
         height_mm=height_mm,
+        panel=panel,
     )
     return render_spec(
         schema,
@@ -1659,6 +1679,7 @@ def _render_composite(
             out_dir=panel_out,
             width_mm=geometry.cell_w_mm,
             height_mm=geometry.cell_h_mm,
+            panel=panel_spec,
         )
         result.manifest.recipe_id = panel_recipe.recipe_id
         result.manifest.analysis_run_id = analysis_run_id
@@ -1820,7 +1841,7 @@ def analysis_run(
     *,
     input_path: Path,
     out_dir: Path | None = None,
-    params: AmrCooccurrenceParams | None = None,
+    params: Any = None,
     metadata_path: Path | None = None,
 ) -> AnalysisRun:
     """Run an analysis recipe on the user's table and write nodes/edges."""
@@ -1828,6 +1849,25 @@ def analysis_run(
     target = (out_dir or (conf.data_root / "analysis")).expanduser().resolve()
     if recipe == "newick-to-table":
         return run_newick_to_table(input_path, out_dir=target, metadata_path=metadata_path)
+    if recipe == "mantel":
+        return run_mantel(
+            input_path,
+            out_dir=target,
+            params=params if isinstance(params, MantelParams) else MantelParams(),
+        )
+    if recipe == "pcoa":
+        return run_pcoa(
+            input_path,
+            out_dir=target,
+            params=params if isinstance(params, PcoaParams) else PcoaParams(),
+        )
+    if recipe == "differential-abundance":
+        if not isinstance(params, DifferentialParams):
+            raise GaxisError(
+                "bad_parameter",
+                "differential-abundance needs group_a and group_b",
+            )
+        return run_differential(input_path, out_dir=target, params=params)
     if recipe != "amr-cooccurrence":
         raise GaxisError(
             "unknown_recipe",

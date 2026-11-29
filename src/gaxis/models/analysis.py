@@ -16,6 +16,22 @@ class AmrCooccurrenceParams(BaseModel):
     weight: Literal["jaccard", "count"] = "jaccard"
 
 
+class MantelParams(BaseModel):
+    permutations: int = Field(default=999, ge=9, le=9999)
+    method: Literal["pearson"] = "pearson"
+
+
+class PcoaParams(BaseModel):
+    dimensions: int = Field(default=2, ge=2, le=3)
+
+
+class DifferentialParams(BaseModel):
+    permutations: int = Field(default=999, ge=9, le=9999)
+    group_a: str
+    group_b: str
+    seed: int = 42
+
+
 class AnalysisRun(BaseModel):
     run_id: str
     recipe: str

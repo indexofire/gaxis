@@ -95,7 +95,7 @@ ax.scatter(
     linewidths=0.4,
     zorder=3,
 )
-if groups:
+if groups and SPEC.get("legend", True):
     from matplotlib.lines import Line2D
 
     ax.legend(

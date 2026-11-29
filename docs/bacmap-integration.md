@@ -163,6 +163,14 @@ gaxis render --chart network --data data/analysis/<run>/edges.csv \
 The same table contract can be produced by a bacmap query/result tool; the important boundary is
 that **only tables cross the boundary**, not raw reads or the database.
 
+### Composed host tool `bacmap_chart_amr_summary`
+
+When `BACMAP_GAXIS_URL` is set and the profile allows D3, bacmap also registers a composed tool:
+`bacmap_chart_amr_summary(run_id, min_prevalence, min_support, tree_edges_path?, out_dir?)`.
+It exports `amr/amrfinderplus.tsv` from the run, calls gaxis `render_figure_recipe`
+(`amr-summary` or `amr-tree-summary`) and returns the composition, analysis run id and panel
+scripts. AMR calling is not re-run. See `interfaces/mcp/upstream/amr_figure.py`.
+
 For the one-call host path, `integrations/bacmap_run_figure.py` exports the table and calls
 `render_figure_recipe(recipe_id="amr-summary", run_analysis=true)` over MCP; it prints the
 composition, analysis run id and panel scripts. That script is the reference for a bacmap tool. See tutorial 10 for a real

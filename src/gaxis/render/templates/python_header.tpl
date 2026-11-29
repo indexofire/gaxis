@@ -117,7 +117,7 @@ def finish(ax, *, xlabel: str | None = None, ylabel: str | None = None) -> None:
         for label in ax.get_xticklabels():
             label.set_rotation(SPEC["rotate_labels"])
             label.set_ha("right")
-    if SPEC["hue"] and ax.get_legend() is None:
+    if SPEC.get("legend", True) and SPEC["hue"] and ax.get_legend() is None:
         ax.legend(
             title=SPEC["hue"],
             loc="center left",

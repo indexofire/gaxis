@@ -132,7 +132,7 @@ for tip in order:
         fontsize=float(matplotlib.rcParams["font.size"]) * 0.9,
     )
 
-if keys:
+if keys and SPEC.get("legend", True):
     from matplotlib.patches import Patch
 
     ax.legend(

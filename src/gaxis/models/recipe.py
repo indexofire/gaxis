@@ -16,6 +16,10 @@ class PanelSpec(BaseModel):
     recipe_id: str
     label: str = ""
     input_key: str | None = None
+    preset: str | None = None
+    annotations: list[str] | None = None
+    legend: bool | None = None
+    rotate_labels: int | None = None
 
 
 class FigureRecipe(BaseModel):

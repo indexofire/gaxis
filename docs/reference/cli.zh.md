@@ -121,6 +121,9 @@
 AMR recipe 只消费已有的基因结果（bacmap/ABRicate），不重跑 AMR 调用。渲染：
 `--chart network --x source --y target --weight weight`。
 
+其他分析 recipe：`mantel --permutations N`、`pcoa --dimensions N`、
+`differential-abundance --group-a A --group-b B --permutations N`；见教程 11。
+
 ### `gaxis reconstruct MANIFEST_ID [options]`
 
 | 选项 | 说明 |

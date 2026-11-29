@@ -105,8 +105,12 @@ p <- ggplot() +
       list(
         geom_point(data = annotations, aes(x = x, y = y, colour = key),
                    shape = 15, size = 1.6),
-        scale_colour_manual(values = annotation_colors, name = "annotation"),
-        theme(legend.position = "right",
+        scale_colour_manual(
+          values = annotation_colors,
+          name = "annotation",
+          guide = if (SPEC$legend) "legend" else "none"
+        ),
+        theme(legend.position = if (SPEC$legend) "right" else "none",
               legend.title = element_text(size = BASE_PT),
               legend.text = element_text(size = BASE_PT))
       ) } +

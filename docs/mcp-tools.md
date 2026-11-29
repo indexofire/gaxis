@@ -1,4 +1,4 @@
-# MCP tool reference — contract v3.0
+# MCP tool reference — contract v3.1
 
 Frozen surface between the gaxis kernel and every host. Source of truth:
 `src/gaxis/models/tools.py`; snapshot: `tests/contract_snapshot.json`; refresh with
@@ -353,7 +353,7 @@ rather than being rasterised silently; too-small layouts raise `bad_layout`.
 ```
 
 Curated table→figure contracts from `style/figure_recipes.toml`. A recipe binds columns and a
-preset; it never computes analysis. Available: `amr-network`, `amr-prevalence-bar`, `snp-tree`.
+preset; it never computes analysis. Available: `amr-network`, `amr-prevalence-bar`, `amr-tree-summary`, `mantel-scatter`, `pcoa-scatter`, `differential-bar`, `snp-tree`.
 
 ### 2.10 `render_figure_recipe` — D3, ready
 
@@ -398,6 +398,7 @@ recorded. Composite recipes (`kind: composite`) accept `inputs` keyed by analysi
 | v1.5 | M1 completion | identifier resolution (Crossref/arXiv/PubMed/PMC/Unpaywall), PDF download, repository link + plotting-script discovery; ingest result gains `pdf_url`, `repository_urls`, `code_candidate_count`, request gains `with_code` |
 | v1.7 | design tiering | `ChartAssetSummary` gains `design_score` and `design_tier` (gold/dense/reject) |
 | v1.8 | usefulness | `ChartAssetSummary` gains `usefulness_score`; retrieval ranks by design × usefulness |
+| v3.1 | legends + analyses | `RenderRequest.legend`; analysis recipes mantel/pcoa/differential; figure recipes for each |
 | v3.0 | typed analysis params | `render_figure_recipe.analysis_params` is a typed object (`min_prevalence`, `min_support`, `weight`) |
 | v2.9 | composite recipes | `amr-summary` + `inputs`/`kind`/`panels`/`composition` in the recipe result |
 | v2.8 | recipe analysis | `render_figure_recipe` can run the recipe's analysis (`run_analysis`, `analysis_params`); manifest records `analysis_run_id` |

@@ -26,6 +26,12 @@ Format: keep-a-changelog-ish. Versions follow `pyproject.toml`.
   (`https://github. com/owner/repo`) are rejoined before matching; local PDF ingestion now runs
   code discovery too (it previously only ran for DOI/URL sources).
 
+- **Matrix analysis recipes**: `mantel`, `pcoa`, `differential-abundance` (numpy; permutation p,
+  BH correction), with `mantel-scatter`, `pcoa-scatter`, `differential-bar` figure recipes; panel
+  overrides (`legend`, annotations, preset, rotate) for composite recipes; `RenderRequest.legend`.
+  Contract v3.1.
+- **bacmap composed tool**: `bacmap_chart_amr_summary` (D3) exports a run's AMR calls and calls the
+  gaxis recipe; the same logic lives in `integrations/bacmap_run_figure.py`.
 - **Typed analysis parameters**: `render_figure_recipe.analysis_params` is now
   `AmrCooccurrenceParams` (`min_prevalence`, `min_support`, `weight`) instead of free JSON, with
   `--min-prevalence/--min-support/--analysis-weight` on the CLI. Contract v3.0.

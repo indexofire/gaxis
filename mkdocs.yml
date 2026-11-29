@@ -96,6 +96,7 @@ plugins:
             AMR co-occurrence network: AMR 共现网络
             SNP tree workflow: SNP 树工作流
             bacmap results to network: bacmap 结果 → 网络图
+            Matrix analyses: 矩阵分析
 
 markdown_extensions:
   - admonition
@@ -144,6 +145,7 @@ nav:
       - AMR co-occurrence network: tutorial/08-amr-network.md
       - SNP tree workflow: tutorial/09-snp-tree-workflow.md
       - bacmap results to network: tutorial/10-bacmap-export.md
+      - Matrix analyses: tutorial/11-matrix-analyses.md
   - Reference:
       - CLI: reference/cli.md
       - Configuration: reference/configuration.md
