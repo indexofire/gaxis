@@ -265,3 +265,36 @@ def test_figure_recipes_over_mcp(live_server: str, tmp_path: Path) -> None:
             assert Path(rendered.code_path).is_file()
 
     asyncio.run(run())
+
+
+def test_recipe_catalog_resources() -> None:
+    import json as _json
+
+    server = build_server()
+    uris = {str(resource.uri) for resource in asyncio.run(server.list_resources())}
+    assert {
+        "gaxis://recipes/catalog",
+        "gaxis://recipes/catalog.zh",
+        "gaxis://recipes/catalog.json",
+    } <= uris
+
+    def read(uri: str) -> str:
+        contents = asyncio.run(server.read_resource(uri))
+        return "".join(
+            str(getattr(item, "text", None) or getattr(item, "content", "") or "")
+            for item in contents
+        )
+
+    assert "amr-cooccurrence" in read("gaxis://recipes/catalog")
+    assert "分析 recipe" in read("gaxis://recipes/catalog.zh")
+    payload = _json.loads(read("gaxis://recipes/catalog.json"))
+    assert any(item["id"] == "mantel" for item in payload["analysis"])
+
+
+def test_client_reads_recipe_catalog(live_server: str) -> None:
+    async def run() -> None:
+        async with GaxisClient(live_server, token=TOKEN, timeout_s=60) as client:
+            text = await client.read_resource("gaxis://recipes/catalog")
+            assert "amr-tree-metadata-summary" in text
+
+    asyncio.run(run())

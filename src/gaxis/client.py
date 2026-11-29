@@ -129,6 +129,16 @@ class GaxisClient:
             raise GaxisError("remote_error", json.dumps(payload, ensure_ascii=False)[:500])
         return payload
 
+    async def read_resource(self, uri: str) -> str:
+        """Read one MCP resource (recipe catalog, etc.) and return its text."""
+        result = await self.session.read_resource(uri)
+        contents = getattr(result, "contents", result)
+        parts: list[str] = []
+        for item in contents:
+            text = getattr(item, "text", None) or getattr(item, "content", "") or ""
+            parts.append(str(text))
+        return "".join(parts)
+
     async def list_tools(self) -> list[dict[str, Any]]:
         tools: Any = await self.session.list_tools()
         return [

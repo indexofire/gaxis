@@ -1,4 +1,4 @@
-"""MCP server for gaxis: twelve tools over contract v3.2 (ADR-02, ADR-05, ADR-14).
+"""MCP server for gaxis: twelve tools + recipe resources, contract v3.3 (ADR-02, ADR-05, ADR-14).
 
 Run it as a production service:
 
@@ -414,12 +414,71 @@ def build_server() -> MCPServer:
             return _error(exc)
         return manifest.model_dump(mode="json")
 
+    _register_recipe_resources(server)
     return server
+
+
+def _register_recipe_resources(server: MCPServer) -> None:
+    """Publish the recipe catalog as MCP resources (read-only, no data exposure)."""
+    import hashlib
+
+    resources = {
+        "gaxis://recipes/catalog": (
+            "recipe-catalog",
+            "gaxis recipe catalog (Markdown, English)",
+            "text/markdown",
+            lambda: service.recipe_catalog(lang="en"),
+        ),
+        "gaxis://recipes/catalog.zh": (
+            "recipe-catalog-zh",
+            "gaxis recipe 目录（Markdown，简体中文）",  # noqa: RUF001
+            "text/markdown",
+            lambda: service.recipe_catalog(lang="zh"),
+        ),
+        "gaxis://recipes/catalog.json": (
+            "recipe-catalog-json",
+            "gaxis recipe catalog (machine-readable JSON)",
+            "application/json",
+            lambda: _catalog_json(),
+        ),
+    }
+
+    def make_reader(content: str):
+        def read() -> str:
+            return content
+
+        return read
+
+    for uri, (name, description, mime_type, reader) in resources.items():
+        content = reader()
+        server.resource(
+            uri,
+            name=name,
+            description=description,
+            mime_type=mime_type,
+            meta={"sha256": hashlib.sha256(content.encode()).hexdigest()},
+        )(make_reader(content))
+
+
+def _catalog_json() -> str:
+    import json
+
+    return json.dumps(
+        {
+            "analysis": service.analysis_recipes(),
+            "figures": [
+                recipe.model_dump(mode="json") for recipe in service.figure_recipes().recipes
+            ],
+            "workflows": service.analysis_workflows(),
+        },
+        indent=2,
+        ensure_ascii=False,
+    )
 
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(
-        prog="gaxis-mcp", description="gaxis MCP server (contract v3.2)"
+        prog="gaxis-mcp", description="gaxis MCP server (contract v3.3)"
     )
     parser.add_argument("--transport", choices=["http", "stdio"], default="http")
     parser.add_argument("--host", default="127.0.0.1")

@@ -1,4 +1,4 @@
-# MCP tool reference — contract v3.2
+# MCP tool reference — contract v3.3
 
 Frozen surface between the gaxis kernel and every host. Source of truth:
 `src/gaxis/models/tools.py`; snapshot: `tests/contract_snapshot.json`; refresh with
@@ -378,6 +378,17 @@ then renders with the recipe's encodings/preset. The manifest records `recipe_id
 recorded. Composite recipes (`kind: composite`) accept `inputs` keyed by analysis output
 (`edges`, `nodes`) and return `panels` + `composition`; `dry_run` is refused for composites.
 
+## 2.11 Resources (not tools)
+
+| URI | MIME | Contents |
+|---|---|---|
+| `gaxis://recipes/catalog` | `text/markdown` | analysis + figure + workflow recipes, English |
+| `gaxis://recipes/catalog.zh` | `text/markdown` | same, 简体中文 |
+| `gaxis://recipes/catalog.json` | `application/json` | machine-readable recipe metadata |
+
+Resources are read-only and expose no user data; hosts can list/read them without a tool call.
+`GaxisClient.read_resource(uri)` is the typed client helper.
+
 ## 3. Result conventions
 
 - Structured output; hosts that want JSON strings stringify at the adapter boundary.
@@ -398,6 +409,7 @@ recorded. Composite recipes (`kind: composite`) accept `inputs` keyed by analysi
 | v1.5 | M1 completion | identifier resolution (Crossref/arXiv/PubMed/PMC/Unpaywall), PDF download, repository link + plotting-script discovery; ingest result gains `pdf_url`, `repository_urls`, `code_candidate_count`, request gains `with_code` |
 | v1.7 | design tiering | `ChartAssetSummary` gains `design_score` and `design_tier` (gold/dense/reject) |
 | v1.8 | usefulness | `ChartAssetSummary` gains `usefulness_score`; retrieval ranks by design × usefulness |
+| v3.3 | recipe resources | + `gaxis://recipes/catalog` (md), `.zh`, `.json` MCP resources |
 | v3.2 | reference lines | `RenderRequest.hlines` / `vlines` (volcano thresholds) |
 | v3.1 | legends + analyses | `RenderRequest.legend`; analysis recipes mantel/pcoa/differential; figure recipes for each |
 | v3.0 | typed analysis params | `render_figure_recipe.analysis_params` is a typed object (`min_prevalence`, `min_support`, `weight`) |
