@@ -53,6 +53,7 @@ annotation_cols <- unique(c(
   if (is.null(SPEC$hue)) character(0) else SPEC$hue,
   if (is.null(SPEC$annotations)) character(0) else SPEC$annotations
 ))
+legend_title <- if (length(annotation_cols) == 1) annotation_cols[[1]] else "annotation"
 tip_idx <- which(edges$is_tip == 1)
 base_x <- x1[tip_idx]
 tip_y <- y1[tip_idx]
@@ -107,7 +108,7 @@ p <- ggplot() +
                    shape = 15, size = 1.6),
         scale_colour_manual(
           values = annotation_colors,
-          name = "annotation",
+          name = legend_title,
           guide = if (SPEC$legend) "legend" else "none"
         ),
         theme(legend.position = if (SPEC$legend) "right" else "none",

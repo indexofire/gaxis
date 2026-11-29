@@ -212,3 +212,44 @@ def test_recipe_catalog_is_bilingual() -> None:
     zh = recipe_catalog(lang="zh")
     assert "分析 recipe" in zh
     assert "图 recipe" in zh
+
+
+def test_composite_panel_order_and_layout_override(tmp_path: Path) -> None:
+    table = tmp_path / "amr.csv"
+    table.write_text(
+        "sample,gene,gene_class\n"
+        "S1,blaCTX-M,beta-lactam\nS1,sul1,sulfonamide\n"
+        "S2,blaCTX-M,beta-lactam\nS2,sul1,sulfonamide\n",
+        encoding="utf-8",
+    )
+    result = render_figure_recipe(
+        RenderFigureRecipeRequest(
+            recipe_id="amr-summary",
+            data_path=str(table),
+            out_dir=str(tmp_path / "reordered"),
+            run_analysis=True,
+            panel_order=["B", "A"],
+            layout="2x1",
+        )
+    )
+    assert [panel["recipe_id"] for panel in result.panels] == [
+        "amr-prevalence-bar",
+        "amr-network",
+    ]
+    assert [panel["label"] for panel in result.panels] == ["A", "B"]
+    assert result.composition["layout"] == [2, 1]
+    assert result.lint.ok, result.lint.format_text()
+
+
+def test_bad_panel_order_is_rejected(tmp_path: Path) -> None:
+    table = tmp_path / "amr.csv"
+    table.write_text("sample,gene,gene_class\nS1,a,b\n", encoding="utf-8")
+    with pytest.raises(GaxisError) as excinfo:
+        render_figure_recipe(
+            RenderFigureRecipeRequest(
+                recipe_id="amr-summary",
+                data_path=str(table),
+                panel_order=["A", "Z"],
+            )
+        )
+    assert excinfo.value.code == "bad_panel_order"

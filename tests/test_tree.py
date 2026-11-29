@@ -165,6 +165,7 @@ def test_tree_metadata_recipes_source_and_st(tmp_path: Path) -> None:
         assert result.lint.ok, result.lint.format_text()
         code = Path(result.code_path).read_text(encoding="utf-8")
         assert "'hue': 'source'" in code or "'hue': 'st'" in code
+        assert "legend_title = annotation_columns[0]" in code
 
 
 def test_composite_panel_can_override_hue(tmp_path: Path) -> None:

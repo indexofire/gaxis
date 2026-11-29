@@ -1643,6 +1643,39 @@ def _run_recipe_analysis(
     )
 
 
+def _order_recipe_panels(recipe: FigureRecipe, order: list[str]) -> list[PanelSpec]:
+    """Reorder composite panels by label or recipe id, then relabel A, B, C, ...
+
+    An empty order keeps the recipe's own order. Labels are reassigned so the
+    composition (which letters by placement order) and the result payload agree.
+    """
+    if not order:
+        return list(recipe.panels)
+    if len(order) != len(recipe.panels):
+        raise GaxisError(
+            "bad_panel_order",
+            f"{recipe.recipe_id} has {len(recipe.panels)} panels, got {len(order)}",
+        )
+    remaining = list(recipe.panels)
+    chosen: list[PanelSpec] = []
+    for token in order:
+        match = next(
+            (panel for panel in remaining if token in {panel.label, panel.recipe_id}),
+            None,
+        )
+        if match is None:
+            raise GaxisError(
+                "bad_panel_order",
+                f"{token!r} is not a panel label or recipe id in {recipe.recipe_id}",
+            )
+        chosen.append(match)
+        remaining.remove(match)
+    return [
+        panel.model_copy(update={"label": chr(ord("A") + index)})
+        for index, panel in enumerate(chosen)
+    ]
+
+
 def _render_composite(
     recipe: FigureRecipe, request: RenderFigureRecipeRequest
 ) -> RenderFigureRecipeResult:
@@ -1652,19 +1685,21 @@ def _render_composite(
             "composite recipes need a real panel render before composition",
         )
     preset = request.preset or recipe.preset
+    layout_text = request.layout or recipe.layout
     layout = None
-    if recipe.layout:
+    if layout_text:
         try:
-            rows, cols = recipe.layout.lower().split("x", 1)
+            rows, cols = layout_text.lower().split("x", 1)
             layout = (int(rows), int(cols))
         except ValueError as exc:
-            raise GaxisError("bad_layout", f"bad recipe layout {recipe.layout!r}") from exc
+            raise GaxisError("bad_layout", f"bad recipe layout {layout_text!r}") from exc
+    ordered = _order_recipe_panels(recipe, request.panel_order)
     panels = [
         next(
             (item for item in load_figure_recipes() if item.recipe_id == panel.recipe_id),
             None,
         )
-        for panel in recipe.panels
+        for panel in ordered
     ]
     if any(panel is None for panel in panels) or not panels:
         raise GaxisError("unknown_recipe", f"{recipe.recipe_id} has an invalid panel recipe")
@@ -1698,7 +1733,7 @@ def _render_composite(
     panel_out = target / "panels"
     rendered = []
     panel_payload = []
-    for panel_recipe, panel_spec in zip(panels, recipe.panels, strict=True):
+    for panel_recipe, panel_spec in zip(panels, ordered, strict=True):
         if panel_recipe is None:
             raise GaxisError("unknown_recipe", f"panel {panel_spec.recipe_id!r} not found")
         key = panel_spec.input_key or panel_recipe.analysis_output or "data"

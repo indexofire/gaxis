@@ -65,6 +65,8 @@ class RenderFigureRecipeRequest(BaseModel):
     run_analysis: bool = False
     analysis_params: AmrCooccurrenceParams | None = None
     inputs: dict[str, str] = Field(default_factory=dict)
+    panel_order: list[str] = Field(default_factory=list)
+    layout: str | None = None
     dry_run: bool = False
 
 

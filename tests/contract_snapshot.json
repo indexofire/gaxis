@@ -1,5 +1,5 @@
 {
-  "contract_version": "v3.3",
+  "contract_version": "v3.4",
   "tools": {
     "adapt_chart_code": {
       "data_class": "D3",
@@ -198,7 +198,9 @@
         "data_path",
         "dry_run",
         "inputs",
+        "layout",
         "out_dir",
+        "panel_order",
         "preset",
         "recipe_id",
         "run_analysis"

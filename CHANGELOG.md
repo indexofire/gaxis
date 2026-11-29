@@ -28,6 +28,11 @@ Format: keep-a-changelog-ish. Versions follow `pyproject.toml`.
 
 - **Recipe catalog**: `gaxis recipe catalog` prints/writes one Markdown or HTML page covering
   analysis, figure and workflow recipes (input contracts, parameters, outputs).
+- **Composite panel order/layout**: `RenderFigureRecipeRequest.panel_order` (labels or recipe ids)
+  and `layout` (e.g. `2x1`, `1x4`) reorder and re-grid composite recipes; labels are reassigned
+  A, B, C… so the payload and the page agree. CLI `--panel-order`/`--layout`, MCP fields.
+- **Tree legend title**: a single tree annotation column now titles the legend with its name
+  (`st`, `source`, …) instead of the generic `annotation`.
 - **Source/ST tree recipes**: `snp-tree-source`, `snp-tree-st`, and the matching 2x2 composites
   (`amr-tree-source-summary`, `amr-tree-st-summary`); bacmap picks them when metadata actually
   varies instead of always colouring by species.

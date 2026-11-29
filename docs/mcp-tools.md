@@ -1,4 +1,4 @@
-# MCP tool reference — contract v3.3
+# MCP tool reference — contract v3.4
 
 Frozen surface between the gaxis kernel and every host. Source of truth:
 `src/gaxis/models/tools.py`; snapshot: `tests/contract_snapshot.json`; refresh with
@@ -363,7 +363,7 @@ preset; it never computes analysis. Available: `amr-network`, `amr-prevalence-ba
  "color_map": {"beta-lactam": "#E69F00"}, "run_analysis": false,
  "analysis_params": {"min_prevalence": 0.2, "min_support": 2,
                     "weight": "jaccard"},
- "inputs": {}, "dry_run": false}
+ "inputs": {}, "panel_order": ["B", "A"], "layout": "2x1", "dry_run": false}
 // response
 {"recipe_id": "amr-network", "figure_id": "network-…", "code_path": "…",
  "outputs": [...], "lint": {...}, "manifest": {"recipe_id": "amr-network", ...},
@@ -377,6 +377,8 @@ then renders with the recipe's encodings/preset. The manifest records `recipe_id
 (e.g. `sample,gene,gene_class`), the recipe's analysis runs first, and `analysis_run_id` is
 recorded. Composite recipes (`kind: composite`) accept `inputs` keyed by analysis output
 (`edges`, `nodes`) and return `panels` + `composition`; `dry_run` is refused for composites.
+`panel_order` accepts panel labels (`A`, `B`, …) or recipe ids and relabels the result A, B, C…;
+`layout` overrides the recipe grid (`2x1`, `1x4`, …).
 
 ## 2.11 Resources (not tools)
 
@@ -409,6 +411,7 @@ Resources are read-only and expose no user data; hosts can list/read them withou
 | v1.5 | M1 completion | identifier resolution (Crossref/arXiv/PubMed/PMC/Unpaywall), PDF download, repository link + plotting-script discovery; ingest result gains `pdf_url`, `repository_urls`, `code_candidate_count`, request gains `with_code` |
 | v1.7 | design tiering | `ChartAssetSummary` gains `design_score` and `design_tier` (gold/dense/reject) |
 | v1.8 | usefulness | `ChartAssetSummary` gains `usefulness_score`; retrieval ranks by design × usefulness |
+| v3.4 | composite layout | `panel_order` + `layout` overrides on `render_figure_recipe` |
 | v3.3 | recipe resources | + `gaxis://recipes/catalog` (md), `.zh`, `.json` MCP resources |
 | v3.2 | reference lines | `RenderRequest.hlines` / `vlines` (volcano thresholds) |
 | v3.1 | legends + analyses | `RenderRequest.legend`; analysis recipes mantel/pcoa/differential; figure recipes for each |

@@ -105,6 +105,7 @@ Single-figure reproduction → grading → automatic assetization + KB refresh.
 | `gaxis recipe render amr-network --data edges.csv [--color-map palette.json] [--out DIR] [--dry-run]` | check required columns, then render |
 | `gaxis recipe render amr-network --data amr_long.csv --run-analysis [--min-prevalence F] [--min-support N] [--analysis-weight jaccard\|count]` | run the recipe's analysis first, then render |
 | `gaxis recipe render amr-summary --data amr_long.csv --run-analysis` | composite recipe (1×2) in one call; `--table key=path` reuses precomputed tables |
+| `gaxis recipe render amr-summary --data amr.csv --run-analysis --panel-order B,A --layout 2x1` | reorder and re-grid a composite; labels are reassigned A, B, C… |
 
 `recipe render` uses the same contracts as `list_figure_recipes` / `render_figure_recipe` over MCP.
 

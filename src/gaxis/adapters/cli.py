@@ -117,7 +117,7 @@ def palettes(as_json: bool = typer.Option(False, "--json")) -> None:
 
 @app.command()
 def tools(as_json: bool = typer.Option(True, "--json/--table")) -> None:
-    """Print the frozen MCP tool contract (v3.3) with data classes."""
+    """Print the frozen MCP tool contract (v3.4) with data classes."""
     catalog = service.tool_catalog()
     if as_json:
         _echo_json(catalog)
@@ -1160,6 +1160,10 @@ def recipe_render(
     min_prevalence: float | None = typer.Option(None, "--min-prevalence"),
     min_support: int | None = typer.Option(None, "--min-support"),
     analysis_weight: str | None = typer.Option(None, "--analysis-weight", help="jaccard | count"),
+    panel_order: str | None = typer.Option(
+        None, "--panel-order", help="comma-separated panel labels or recipe ids (composites)"
+    ),
+    layout: str | None = typer.Option(None, "--layout", help="grid override, e.g. 1x4"),
     dry_run: bool = typer.Option(False, "--dry-run"),
     as_json: bool = typer.Option(False, "--json"),
 ) -> None:
@@ -1194,6 +1198,10 @@ def recipe_render(
                 run_analysis=run_analysis,
                 analysis_params=analysis_params,
                 inputs=inputs,
+                panel_order=[item.strip() for item in panel_order.split(",") if item.strip()]
+                if panel_order
+                else [],
+                layout=layout,
                 dry_run=dry_run,
             )
         )

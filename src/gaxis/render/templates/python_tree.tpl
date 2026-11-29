@@ -135,9 +135,10 @@ for tip in order:
 if keys and SPEC.get("legend", True):
     from matplotlib.patches import Patch
 
+    legend_title = annotation_columns[0] if len(annotation_columns) == 1 else "annotation"
     ax.legend(
         handles=[Patch(facecolor=key_color[key], label=key) for key in keys],
-        title="annotation",
+        title=legend_title,
         loc="upper left",
         bbox_to_anchor=(1.01, 1.0),
         borderaxespad=0.0,

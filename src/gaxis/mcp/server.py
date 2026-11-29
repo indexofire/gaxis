@@ -1,4 +1,4 @@
-"""MCP server for gaxis: twelve tools + recipe resources, contract v3.3 (ADR-02, ADR-05, ADR-14).
+"""MCP server for gaxis: twelve tools + recipe resources, contract v3.4 (ADR-02, ADR-05, ADR-14).
 
 Run it as a production service:
 
@@ -353,6 +353,8 @@ def build_server() -> MCPServer:
         run_analysis: bool = False,
         analysis_params: AmrCooccurrenceParams | None = None,
         inputs: dict[str, str] | None = None,
+        panel_order: list[str] | None = None,
+        layout: str | None = None,
         dry_run: bool = False,
     ) -> dict[str, Any]:
         payload: dict[str, Any] = {
@@ -364,6 +366,10 @@ def build_server() -> MCPServer:
             "inputs": inputs or {},
             "color_map": color_map or {},
         }
+        if panel_order:
+            payload["panel_order"] = panel_order
+        if layout is not None:
+            payload["layout"] = layout
         if preset is not None:
             payload["preset"] = preset
         if out_dir is not None:
@@ -478,7 +484,7 @@ def _catalog_json() -> str:
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(
-        prog="gaxis-mcp", description="gaxis MCP server (contract v3.3)"
+        prog="gaxis-mcp", description="gaxis MCP server (contract v3.4)"
     )
     parser.add_argument("--transport", choices=["http", "stdio"], default="http")
     parser.add_argument("--host", default="127.0.0.1")
