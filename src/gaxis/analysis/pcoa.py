@@ -62,7 +62,35 @@ def _read_distance(path: Path) -> tuple[list[str], np.ndarray]:
     return samples, matrix
 
 
-def run_pcoa(input_path: Path, *, out_dir: Path, params: PcoaParams | None = None) -> AnalysisRun:
+def _read_metadata(path: Path) -> tuple[dict[str, dict[str, str]], list[str]]:
+    delimiter = "\t" if path.suffix.lower() in {".tsv", ".tab"} else ","
+    with path.open(newline="", encoding="utf-8-sig") as handle:
+        reader = csv.DictReader(handle, delimiter=delimiter)
+        header = reader.fieldnames or []
+        aliases = ("sample", "tip", "id", "name", "genome", "strain", "isolate")
+        key = next(
+            (name for name in header if name.lower() in aliases), header[0] if header else ""
+        )
+        if not key:
+            raise GaxisError("data_contract_violation", "metadata table has no key column")
+        columns = [name for name in header if name != key]
+        records: dict[str, dict[str, str]] = {}
+        for row in reader:
+            value = (row.get(key) or "").strip()
+            if value:
+                records[value] = {name: (row.get(name) or "").strip() for name in columns}
+    if not records:
+        raise GaxisError("empty_input", "metadata table has no rows")
+    return records, columns
+
+
+def run_pcoa(
+    input_path: Path,
+    *,
+    out_dir: Path,
+    params: PcoaParams | None = None,
+    metadata_path: Path | None = None,
+) -> AnalysisRun:
     params = params or PcoaParams()
     samples, distance = _read_distance(input_path)
     n = len(samples)
@@ -86,10 +114,20 @@ def run_pcoa(input_path: Path, *, out_dir: Path, params: PcoaParams | None = Non
     ]
     target = out_dir / run_id
     target.mkdir(parents=True, exist_ok=True)
+    metadata: dict[str, dict[str, str]] = {}
+    metadata_columns: list[str] = []
+    if metadata_path is not None:
+        metadata, metadata_columns = _read_metadata(metadata_path)
+        missing = [sample for sample in samples if sample not in metadata]
+        if missing:
+            (target / "metadata_missing.txt").write_text(
+                "\n".join(missing) + "\n", encoding="utf-8"
+            )
     path = target / "pcoa_coordinates.csv"
     with path.open("w", newline="", encoding="utf-8") as handle:
         fieldnames = ["sample", *[f"axis{i + 1}" for i in range(dimensions)]]
         fieldnames += [f"explained_{i + 1}" for i in range(dimensions)]
+        fieldnames += metadata_columns
         writer = csv.DictWriter(handle, fieldnames=fieldnames)
         writer.writeheader()
         for index, sample in enumerate(samples):
@@ -97,13 +135,18 @@ def run_pcoa(input_path: Path, *, out_dir: Path, params: PcoaParams | None = Non
             for axis in range(dimensions):
                 row[f"axis{axis + 1}"] = round(float(coordinates[index, axis]), 8)
                 row[f"explained_{axis + 1}"] = round(float(explained[axis]), 8)
+            row.update(metadata.get(sample, {}))
             writer.writerow(row)
     run = AnalysisRun(
         run_id=run_id,
         recipe="pcoa",
         input_path=str(input_path),
         input_sha256=digest,
-        params=params.model_dump(),
+        params={
+            **params.model_dump(),
+            "metadata": str(metadata_path) if metadata_path else "",
+            "metadata_columns": metadata_columns,
+        },
         samples=n,
         genes=0,
         edges=0,

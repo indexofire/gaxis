@@ -26,11 +26,14 @@ pixi run gaxis recipe render mantel-scatter --data data/analysis/<run>/mantel_po
 输入：`sample_a,sample_b,distance`（一个距离矩阵）。
 
 ```bash
-pixi run gaxis analysis run pcoa --input dm.csv --dimensions 2 --out data/analysis
-pixi run gaxis recipe render pcoa-scatter --data data/analysis/<run>/pcoa_coordinates.csv --out data/figures
+pixi run gaxis analysis run pcoa --input dm.csv --dimensions 2 \
+  --metadata metadata.csv --out data/analysis
+pixi run gaxis recipe render pcoa-grouped-scatter \
+  --data data/analysis/<run>/pcoa_coordinates.csv --out data/figures
 ```
 
-numpy 实现的经典 MDS；输出 `sample,axis1,axis2,explained_1,explained_2`。
+numpy 实现的经典 MDS；输出 `sample,axis1,axis2,explained_1,explained_2`，并并入 metadata 列
+（`group` 在 `pcoa-grouped-scatter` 中作为 hue）。metadata 里缺失的样本写入 `metadata_missing.txt`。
 
 ## 差异丰度
 

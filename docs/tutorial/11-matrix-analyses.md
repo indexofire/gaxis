@@ -27,11 +27,15 @@ The scatter recipe is a plain x/y plot; annotate r/p in the caption.
 Input: `sample_a,sample_b,distance` (one distance matrix).
 
 ```bash
-pixi run gaxis analysis run pcoa --input dm.csv --dimensions 2 --out data/analysis
-pixi run gaxis recipe render pcoa-scatter --data data/analysis/<run>/pcoa_coordinates.csv --out data/figures
+pixi run gaxis analysis run pcoa --input dm.csv --dimensions 2 \
+  --metadata metadata.csv --out data/analysis
+pixi run gaxis recipe render pcoa-grouped-scatter \
+  --data data/analysis/<run>/pcoa_coordinates.csv --out data/figures
 ```
 
-Classical MDS via numpy; output has `sample,axis1,axis2,explained_1,explained_2`.
+Classical MDS via numpy; output has `sample,axis1,axis2,explained_1,explained_2` plus the metadata
+columns (`group` → hue in `pcoa-grouped-scatter`). Samples missing from the metadata are listed in
+`metadata_missing.txt`.
 
 ## Differential abundance
 

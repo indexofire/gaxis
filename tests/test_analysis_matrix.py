@@ -84,3 +84,45 @@ def test_matrix_recipe_figures(tmp_path: Path) -> None:
         )
     )
     assert tree.lint.ok, tree.lint.format_text()
+
+
+def test_pcoa_joins_metadata(tmp_path: Path) -> None:
+    table = tmp_path / "pcoa.csv"
+    table.write_text(
+        "sample_a,sample_b,distance\n"
+        + "".join(f"{a},{b},{value}\n" for (a, b), value in GENETIC.items()),
+        encoding="utf-8",
+    )
+    metadata = tmp_path / "meta.csv"
+    metadata.write_text("sample,group\nA,case\nB,case\nC,control\nD,control\n", encoding="utf-8")
+    run = run_pcoa(
+        table, out_dir=tmp_path / "out", params=PcoaParams(dimensions=2), metadata_path=metadata
+    )
+    text = Path(run.outputs["coordinates"]).read_text(encoding="utf-8")
+    assert "group" in text
+    assert "case" in text
+
+
+def test_pcoa_grouped_recipe(tmp_path: Path) -> None:
+    from gaxis.models.recipe import RenderFigureRecipeRequest
+    from gaxis.service import render_figure_recipe
+
+    table = tmp_path / "pcoa.csv"
+    table.write_text(
+        "sample_a,sample_b,distance\n"
+        + "".join(f"{a},{b},{value}\n" for (a, b), value in GENETIC.items()),
+        encoding="utf-8",
+    )
+    metadata = tmp_path / "meta.csv"
+    metadata.write_text("sample,group\nA,case\nB,case\nC,control\nD,control\n", encoding="utf-8")
+    run = run_pcoa(
+        table, out_dir=tmp_path / "out", params=PcoaParams(dimensions=2), metadata_path=metadata
+    )
+    result = render_figure_recipe(
+        RenderFigureRecipeRequest(
+            recipe_id="pcoa-grouped-scatter",
+            data_path=run.outputs["coordinates"],
+            out_dir=str(tmp_path / "figs"),
+        )
+    )
+    assert result.lint.ok, result.lint.format_text()

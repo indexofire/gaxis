@@ -119,3 +119,15 @@ preset = "asm"
 rotate_labels = 45
 required = ["feature", "difference"]
 optional = ["mean_a", "mean_b", "p_value", "p_adjusted"]
+
+[[recipe]]
+id = "pcoa-grouped-scatter"
+title = "PCoA ordination with groups"
+description = "PCoA axes with sample metadata (pcoa --metadata)."
+chart_type = "scatter"
+x = "axis1"
+y = "axis2"
+hue = "group"
+preset = "asm"
+required = ["axis1", "axis2", "group"]
+optional = ["sample", "explained_1", "explained_2"]

@@ -1860,6 +1860,7 @@ def analysis_run(
             input_path,
             out_dir=target,
             params=params if isinstance(params, PcoaParams) else PcoaParams(),
+            metadata_path=metadata_path,
         )
     if recipe == "differential-abundance":
         if not isinstance(params, DifferentialParams):

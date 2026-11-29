@@ -353,7 +353,7 @@ rather than being rasterised silently; too-small layouts raise `bad_layout`.
 ```
 
 Curated table→figure contracts from `style/figure_recipes.toml`. A recipe binds columns and a
-preset; it never computes analysis. Available: `amr-network`, `amr-prevalence-bar`, `amr-tree-summary`, `mantel-scatter`, `pcoa-scatter`, `differential-bar`, `snp-tree`.
+preset; it never computes analysis. Available: `amr-network`, `amr-prevalence-bar`, `amr-tree-summary`, `mantel-scatter`, `pcoa-scatter`, `pcoa-grouped-scatter`, `differential-bar`, `snp-tree`.
 
 ### 2.10 `render_figure_recipe` — D3, ready
 

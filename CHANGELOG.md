@@ -26,6 +26,9 @@ Format: keep-a-changelog-ish. Versions follow `pyproject.toml`.
   (`https://github. com/owner/repo`) are rejoined before matching; local PDF ingestion now runs
   code discovery too (it previously only ran for DOI/URL sources).
 
+- **PCoA metadata**: `pcoa --metadata metadata.csv` joins sample metadata into the coordinates
+  (missing samples listed in `metadata_missing.txt`), and `pcoa-grouped-scatter` uses `group` as
+  hue.
 - **Matrix analysis recipes**: `mantel`, `pcoa`, `differential-abundance` (numpy; permutation p,
   BH correction), with `mantel-scatter`, `pcoa-scatter`, `differential-bar` figure recipes; panel
   overrides (`legend`, annotations, preset, rotate) for composite recipes; `RenderRequest.legend`.
