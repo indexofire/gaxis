@@ -6,6 +6,11 @@ Format: keep-a-changelog-ish. Versions follow `pyproject.toml`.
 
 ### Added
 
+- **House CLI style (gmlst / gspec / bacmap)**: Rich tables for config, presets, palettes, tools,
+  describe/plan/ingest/manifest, KB search, analysis/recipe lists, queue status, lint and health;
+  `-h/--help` everywhere, `-V/--version`, bare `gaxis` help exit 0, `--json/-J` machine output,
+  and stderr spinners around long renders. `gaxis tools` is now a table by default; hosts use
+  `--json`.
 - **LLM reconstruction fallback** (`gaxis reconstruct`, `reproduce-paper --reconstruct-missing`): for
   figures whose author code is missing or broken, a vision model writes a script; the same sandbox
   runs it, the same comparator grades it, and a revision loop feeds the render plus similarity

@@ -3654,6 +3654,7 @@ packages:
   requires_dist:
   - pydantic>=2.7
   - typer>=0.12
+  - rich>=13
   - structlog>=24.1
   - mcp>=1.2
   - matplotlib>=3.8 ; extra == 'style'

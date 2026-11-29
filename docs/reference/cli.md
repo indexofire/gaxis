@@ -1,16 +1,21 @@
 # Command-Line Reference
 
 All commands are run via `pixi run gaxis …` (the installed `gaxis` may also be called directly).
-On failure the exit code is non-zero, the error is printed as `{"code", "message", "hint?"}`, and `--json` provides machine-readable output.
+The CLI follows the same house style as gmlst / gspec / bacmap:
+
+- `-h` / `--help` on every command, `-V` / `--version` at the root;
+- bare `gaxis` and `gaxis <group>` print help and exit `0`;
+- human output is a Rich table; `--json` (alias `-J`) is byte-clean JSON on stdout;
+- failures print `{"code", "message", "hint?"}` on stderr and exit non-zero.
 
 ## Global
 
 | Command | Purpose |
 |---|---|
-| `gaxis version` | Version |
+| `gaxis version` / `gaxis -V` | Version |
 | `gaxis config` | Effective configuration (file + environment variables) |
 | `gaxis health` | Read-only health check |
-| `gaxis tools` | Frozen MCP tool contract (v2.1) |
+| `gaxis tools [--json]` | Frozen MCP tool contract (v3.4); table by default |
 | `gaxis presets` | Journal preset geometry and font sizes |
 | `gaxis palettes` | Palettes and colorblind-safe markers |
 

@@ -98,7 +98,7 @@ pixi run fmt
 pixi run gaxis health
 pixi run gaxis presets
 pixi run gaxis palettes
-pixi run gaxis tools                # machine-readable tool contract
+pixi run gaxis tools --json         # machine-readable tool contract
 pixi run gaxis plan "grouped bar with error bars, mBio"   # service flow 1, step 1
 pixi run gaxis config                 # effective config (file + env)
 pixi run gaxis ingest paper.pdf --mode full     # service flow 2: figures -> manifests

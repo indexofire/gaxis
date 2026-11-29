@@ -11,6 +11,7 @@ matplotlib-base = ">=3.8"
 numpy = ">=1.26"
 pydantic = ">=2.7"
 typer = ">=0.12"
+rich = ">=13"
 structlog = ">=24.1"
 # R backend (M0): ggplot2 as a first-class renderer, not a later feature
 r-base = ">=4.3"

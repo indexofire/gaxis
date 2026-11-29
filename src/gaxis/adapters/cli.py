@@ -24,23 +24,56 @@ from ..models.tools import (
 from ..service import lint_files, render
 from ..style.palettes import PALETTES, palette_names
 from ..style.presets import preset_table
+from . import cli_ui
 
-app = typer.Typer(
+CONTEXT_SETTINGS = {"help_option_names": ["-h", "--help"], "max_content_width": 110}
+
+
+class GaxisTyper(typer.Typer):
+    """Typer with the shared gmlst/gspec/bacmap help conventions."""
+
+    def command(self, *args: Any, **kwargs: Any) -> Any:
+        kwargs.setdefault("context_settings", CONTEXT_SETTINGS)
+        return super().command(*args, **kwargs)
+
+
+def _version_callback(value: bool) -> None:
+    if value:
+        cli_ui.console.print(f"gaxis {__version__}")
+        raise typer.Exit()
+
+
+app = GaxisTyper(
     add_completion=False,
-    no_args_is_help=True,
+    no_args_is_help=False,
+    invoke_without_command=True,
+    context_settings=CONTEXT_SETTINGS,
     help="gaxis — publication-grade figures, and the code that makes them",
 )
 
 
 @app.callback()
 def main(
+    ctx: typer.Context,
     config: Path | None = typer.Option(
         None, "--config", envvar="GAXIS_CONFIG", help="TOML config file (default: ./gaxis.toml)"
+    ),
+    version: bool = typer.Option(
+        False,
+        "--version",
+        "-V",
+        is_eager=True,
+        is_flag=True,
+        callback=_version_callback,
+        help="Show version and exit.",
     ),
 ) -> None:
     """gaxis — figures, the code behind them, and the knowledge base that feeds them."""
     if config is not None:
         os.environ["GAXIS_CONFIG"] = str(config)
+    if ctx.invoked_subcommand is None:
+        cli_ui.console.print(ctx.get_help())
+        raise typer.Exit()
 
 
 def _fail(exc: GaxisError) -> None:
@@ -55,11 +88,11 @@ def _echo_json(payload: object) -> None:
 @app.command()
 def version() -> None:
     """Print the gaxis version."""
-    typer.echo(__version__)
+    cli_ui.console.print(f"gaxis {__version__}")
 
 
 @app.command()
-def config(as_json: bool = typer.Option(False, "--json")) -> None:
+def config(as_json: bool = typer.Option(False, "--json", "-J")) -> None:
     """Show the effective configuration (file + environment)."""
     from ..config import config_path, load_config
 
@@ -67,36 +100,53 @@ def config(as_json: bool = typer.Option(False, "--json")) -> None:
     if as_json:
         _echo_json(json.loads(loaded.model_dump_json()))
         return
-    typer.echo(f"file: {config_path() or '(defaults only)'}")
-    typer.echo(
-        f"confirmation: mode={loaded.confirmation.mode} "
-        f"min_confidence={loaded.confirmation.min_confidence}"
+    cli_ui.show(
+        cli_ui.kv(
+            "gaxis configuration",
+            [
+                ("file", config_path() or "(defaults only)"),
+                ("confirmation.mode", loaded.confirmation.mode),
+                ("confirmation.min_confidence", f"{loaded.confirmation.min_confidence:g}"),
+                ("render.preset", loaded.render.default_preset),
+                ("render.backend", loaded.render.default_backend),
+                ("render.timeout", f"{loaded.render.timeout_s:g}s"),
+                ("ingest.mode", loaded.ingest.default_mode),
+                ("ingest.network", str(loaded.ingest.allow_network)),
+                ("knowledge.source", loaded.knowledge.source),
+                ("knowledge.retries", str(loaded.knowledge.retries)),
+            ],
+        )
     )
-    typer.echo(
-        f"render: preset={loaded.render.default_preset} "
-        f"backend={loaded.render.default_backend} timeout={loaded.render.timeout_s:g}s"
-    )
-    typer.echo(f"ingest: mode={loaded.ingest.default_mode} network={loaded.ingest.allow_network}")
-    typer.echo(f"knowledge: source={loaded.knowledge.source} retries={loaded.knowledge.retries}")
 
 
 @app.command()
-def presets(as_json: bool = typer.Option(False, "--json", help="machine-readable")) -> None:
+def presets(as_json: bool = typer.Option(False, "--json", "-J", help="machine-readable")) -> None:
     """List journal presets (geometry in mm, type in pt)."""
     rows = preset_table()
     if as_json:
         _echo_json(rows)
         return
-    for row in rows:
-        typer.echo(
-            f"{row['name']:<20} {row['single_mm']:>10} mm  "
-            f"double {row['double_mm']:>10} mm  {row['font_pt']} pt  "
-            f"{row['dpi']} dpi  {row['label']}"
+    cli_ui.show(
+        cli_ui.table(
+            "Journal presets",
+            ["preset", "single (mm)", "double (mm)", "type (pt)", "dpi", "journal"],
+            [
+                [
+                    row["name"],
+                    row["single_mm"],
+                    row["double_mm"],
+                    row["font_pt"],
+                    row["dpi"],
+                    row["label"],
+                ]
+                for row in rows
+            ],
         )
+    )
 
 
 @app.command()
-def palettes(as_json: bool = typer.Option(False, "--json")) -> None:
+def palettes(as_json: bool = typer.Option(False, "--json", "-J")) -> None:
     """List colour palettes, flagging colour-blind safety."""
     payload: list[dict[str, Any]] = [
         {
@@ -110,30 +160,54 @@ def palettes(as_json: bool = typer.Option(False, "--json")) -> None:
     if as_json:
         _echo_json(payload)
         return
-    for row in payload:
-        flag = "cvd-safe  " if row["colorblind_safe"] else "cvd-risky "
-        typer.echo(f"{row['name']:<12} {flag} {' '.join(row['colors'][:5])}  {row['description']}")
+    cli_ui.show(
+        cli_ui.table(
+            "Palettes",
+            ["palette", "colour-vision", "colours", "description"],
+            [
+                [
+                    row["name"],
+                    "safe" if row["colorblind_safe"] else "risky",
+                    cli_ui.swatches(row["colors"]),
+                    row["description"],
+                ]
+                for row in payload
+            ],
+            styles=[None, None, None, "dim"],
+        )
+    )
 
 
 @app.command()
-def tools(as_json: bool = typer.Option(True, "--json/--table")) -> None:
+def tools(as_json: bool = typer.Option(False, "--json/--table")) -> None:
     """Print the frozen MCP tool contract (v3.4) with data classes."""
     catalog = service.tool_catalog()
     if as_json:
         _echo_json(catalog)
         return
-    for spec in catalog:
-        state = "ready" if spec["implemented"] else f"planned {spec['milestone']}"
-        typer.echo(
-            f"{spec['name']:<26} {spec['data_class']}  {spec['cost']:<6} "
-            f"{state:<14} {spec['summary']}"
+    cli_ui.show(
+        cli_ui.table(
+            "MCP tool contract",
+            ["tool", "class", "cost", "status", "summary"],
+            [
+                [
+                    spec["name"],
+                    spec["data_class"],
+                    spec["cost"],
+                    "ready" if spec["implemented"] else f"planned {spec['milestone']}",
+                    spec["summary"],
+                ]
+                for spec in catalog
+            ],
+            styles=[None, None, None, None, "dim"],
         )
+    )
 
 
 @app.command()
 def describe(
     data: Path = typer.Option(..., "--data", "-d", exists=True, dir_okay=False),
-    as_json: bool = typer.Option(False, "--json"),
+    as_json: bool = typer.Option(False, "--json", "-J"),
 ) -> None:
     """Profile a table and show the chart gaxis would default to."""
     try:
@@ -144,11 +218,36 @@ def describe(
     if as_json:
         _echo_json(json.loads(result.model_dump_json()))
         return
-    typer.echo(result.summary)
+    schema = result.data_schema
+    cli_ui.show(
+        cli_ui.table(
+            f"Columns — {schema.n_rows} rows x {len(schema.columns)} columns",
+            ["column", "kind", "unique", "missing", "unit", "samples"],
+            [
+                [
+                    column.name,
+                    column.kind,
+                    column.n_unique,
+                    f"{column.missing_ratio:.0%}",
+                    column.unit_hint or "-",
+                    ", ".join(column.sample_values[:3]),
+                ]
+                for column in schema.columns
+            ],
+        )
+    )
     spec = result.suggested_spec
-    typer.echo(
-        f"\nsuggested: {spec.chart_type.value}  x={spec.x}  y={spec.y}  hue={spec.hue}  "
-        f"preset={spec.preset}"
+    cli_ui.show(
+        cli_ui.kv(
+            "Suggested spec",
+            [
+                ("chart", spec.chart_type.value),
+                ("x", spec.x or "-"),
+                ("y", spec.y or "-"),
+                ("hue", spec.hue or "-"),
+                ("preset", spec.preset),
+            ],
+        )
     )
 
 
@@ -157,7 +256,7 @@ def plan(
     brief: str = typer.Argument(..., help="natural-language figure request"),
     preset: str | None = typer.Option(None, "--preset", "-p"),
     backend: str | None = typer.Option(None, "--backend"),
-    as_json: bool = typer.Option(False, "--json"),
+    as_json: bool = typer.Option(False, "--json", "-J"),
 ) -> None:
     """Turn a figure brief into a plan (no data needed) — service flow 1, step 1."""
     try:
@@ -171,23 +270,36 @@ def plan(
         _echo_json(json.loads(result.model_dump_json()))
         return
     chart = result.plan
-    typer.echo(
-        f"chart:    {chart.spec.chart_type.value}   preset: {chart.spec.preset}   "
-        f"backend: {chart.spec.backend}   confidence: {chart.confidence:.2f}"
+    cli_ui.show(
+        cli_ui.kv(
+            "Chart plan",
+            [
+                ("chart", chart.spec.chart_type.value),
+                ("preset", chart.spec.preset),
+                ("backend", chart.spec.backend),
+                ("confidence", f"{chart.confidence:.2f}"),
+                ("confirmation", "required" if result.requires_confirmation else "not required"),
+            ],
+        )
     )
+    if chart.required_columns:
+        cli_ui.show(
+            cli_ui.table(
+                "Required columns",
+                ["role", "kind", "hint"],
+                [[c.role, c.kind, c.hint] for c in chart.required_columns],
+            )
+        )
     if chart.style_notes:
-        typer.echo("style:")
-        for note in chart.style_notes:
-            typer.echo(f"  - {note}")
-    typer.echo("columns:")
-    for column in chart.required_columns:
-        typer.echo(f"  - {column.role:<5} {column.kind:<11} {column.hint}")
+        cli_ui.section("Style")
+        for item in chart.style_notes:
+            cli_ui.console.print(f"  - {cli_ui.text(item)}")
     if chart.open_questions:
-        typer.echo("ask the user:")
+        cli_ui.section("Ask the user")
         for question in chart.open_questions:
-            typer.echo(f"  ? {question}")
+            cli_ui.console.print(f"  ? {cli_ui.text(question)}")
     if result.message:
-        typer.echo(f"note: {result.message}")
+        cli_ui.note(result.message)
 
 
 @app.command()
@@ -196,7 +308,7 @@ def ingest(
     mode: str | None = typer.Option(None, "--mode", help="kb_first | full (default from config)"),
     min_quality: float = typer.Option(0.0, "--min-quality"),
     no_code: bool = typer.Option(False, "--no-code", help="skip repository discovery"),
-    as_json: bool = typer.Option(False, "--json"),
+    as_json: bool = typer.Option(False, "--json", "-J"),
 ) -> None:
     """Service flow 2: parse a paper into figure manifests (PDF today)."""
     try:
@@ -215,21 +327,45 @@ def ingest(
     if as_json:
         _echo_json(json.loads(result.model_dump_json()))
         return
-    typer.echo(f"paper:  {result.paper_id or '-'}  {result.title or ''}")
-    typer.echo(f"source: {result.source_kind}  mode={result.mode}  charts={result.charts_found}")
-    for brief in result.figure_briefs:
-        kind = brief.chart_type_guess.value if brief.chart_type_guess else "?"
-        typer.echo(f"  {brief.figure_ref:<8} {kind:<12} {brief.caption[:80]}")
-    for manifest_id in result.manifest_ids:
-        typer.echo(f"  manifest: {manifest_id}")
+    cli_ui.show(
+        cli_ui.kv(
+            f"Paper — {result.paper_id or result.normalised_id or result.source}",
+            [
+                ("title", result.title or "-"),
+                ("doi", result.doi or "-"),
+                ("source", f"{result.source_kind} / {result.mode}"),
+                ("figures", str(result.charts_found)),
+                ("manifests", str(len(result.manifest_ids))),
+            ],
+        )
+    )
+    if result.figure_briefs:
+        cli_ui.show(
+            cli_ui.table(
+                "Figure briefs",
+                ["figure", "guess", "caption"],
+                [
+                    [
+                        brief.figure_ref,
+                        brief.chart_type_guess.value if brief.chart_type_guess else "?",
+                        brief.caption[:100],
+                    ]
+                    for brief in result.figure_briefs
+                ],
+            )
+        )
+    if result.manifest_ids:
+        cli_ui.section("Manifests")
+        for manifest_id in result.manifest_ids:
+            cli_ui.console.print(f"  {cli_ui.text(manifest_id)}")
     if result.message:
-        typer.echo(f"note: {result.message}")
+        cli_ui.note(result.message)
 
 
 @app.command("manifest")
 def manifest_cmd(
     manifest_id: str = typer.Argument(...),
-    as_json: bool = typer.Option(False, "--json"),
+    as_json: bool = typer.Option(False, "--json", "-J"),
 ) -> None:
     """Show one ChartReproManifest (by id) or a rendered figure manifest (by path)."""
     candidate = Path(manifest_id)
@@ -239,13 +375,24 @@ def manifest_cmd(
             if as_json:
                 _echo_json(payload)
                 return
-            typer.echo(f"{payload['figure_id']}  {payload.get('backend', '')}")
-            typer.echo(f"  preset:  {payload.get('preset', '-')}")
-            typer.echo(f"  code:    {payload.get('code_path', '-')}")
-            typer.echo(f"  data:    {payload.get('data', {}).get('sha256', '-')[:12]}")
-            typer.echo(f"  code sha:{str(payload.get('code_sha256', ''))[:12]}")
-            typer.echo(f"  source:  {payload.get('source', '-')}")
-            typer.echo(f"  lint:    {'clean' if payload.get('lint', {}).get('ok') else 'issues'}")
+            cli_ui.show(
+                cli_ui.kv(
+                    f"Figure — {payload['figure_id']}",
+                    [
+                        ("backend", payload.get("backend", "-")),
+                        ("preset", payload.get("preset", "-")),
+                        ("code", payload.get("code_path", "-")),
+                        ("data sha256", str(payload.get("data", {}).get("sha256", "-"))[:12]),
+                        ("code sha256", str(payload.get("code_sha256", ""))[:12]),
+                        ("source", payload.get("source", "-")),
+                        ("lint", "clean" if payload.get("lint", {}).get("ok") else "issues"),
+                    ],
+                )
+            )
+            if payload.get("lint"):
+                from ..models.lint import LintReport
+
+                cli_ui.print_lint(LintReport.model_validate(payload["lint"]))
             return
         manifest_id = str(payload.get("manifest_id") or manifest_id)
     result = service.get_chart_manifest(GetChartManifestRequest(manifest_id=manifest_id))
@@ -256,18 +403,25 @@ def manifest_cmd(
         _echo_json(result.manifest)
         return
     payload = result.manifest
-    typer.echo(f"{payload['manifest_id']}  {payload.get('figure_ref', '')}")
-    typer.echo(f"  title:   {payload.get('paper_title') or '-'}")
-    typer.echo(f"  file:    {payload['chart_file']}")
-    quality = payload["chart_quality_score"]
-    level = payload["reproduction"]["level"]
-    typer.echo(f"  quality: {quality}  level: {level}")
-    typer.echo(f"  caption: {payload['caption'][:200]}")
-    if payload.get("citing_paragraph"):
-        typer.echo(f"  citing:  {payload['citing_paragraph'][:200]}")
+    cli_ui.show(
+        cli_ui.kv(
+            f"Paper figure — {payload['manifest_id']} {payload.get('figure_ref', '')}".strip(),
+            [
+                ("title", payload.get("paper_title") or "-"),
+                ("file", payload["chart_file"]),
+                ("quality", payload["chart_quality_score"]),
+                ("level", payload["reproduction"]["level"]),
+                ("caption", payload["caption"][:200]),
+                ("citing", payload.get("citing_paragraph", "")[:200] or "-"),
+            ],
+        )
+    )
 
 
-kb_app = typer.Typer(help="Knowledge base (gbrain paper-kb): status, ingest, search")
+kb_app = GaxisTyper(
+    help="Knowledge base (gbrain paper-kb): status, ingest, search",
+    context_settings=CONTEXT_SETTINGS,
+)
 app.add_typer(kb_app, name="kb")
 
 
@@ -278,7 +432,7 @@ def kb_adopt(
         None, "--code", help="local script (defaults to the candidate)"
     ),
     preset: str = typer.Option("default", "--preset", "-p"),
-    as_json: bool = typer.Option(False, "--json"),
+    as_json: bool = typer.Option(False, "--json", "-J"),
 ) -> None:
     """Register a reproduced paper script as an adaptable template (explicit contract)."""
     try:
@@ -331,7 +485,7 @@ def kb_seed(
 
 
 @kb_app.command("status")
-def kb_status_cmd(as_json: bool = typer.Option(False, "--json")) -> None:
+def kb_status_cmd(as_json: bool = typer.Option(False, "--json", "-J")) -> None:
     """Is the knowledge base reachable, and how full is it?"""
     status = service.kb_status()
     if as_json:
@@ -345,16 +499,24 @@ def kb_status_cmd(as_json: bool = typer.Option(False, "--json")) -> None:
             }
         )
         return
-    typer.echo(f"source:  {status.source}   available={status.available}")
-    typer.echo(f"pages:   {status.pages}   missing_embeddings={status.missing_embeddings}")
-    if status.message:
-        typer.echo(f"note:    {status.message}")
+    cli_ui.show(
+        cli_ui.kv(
+            "Knowledge base",
+            [
+                ("source", status.source),
+                ("available", "yes" if status.available else "no"),
+                ("pages", status.pages),
+                ("missing embeddings", status.missing_embeddings),
+                ("message", status.message or "-"),
+            ],
+        )
+    )
 
 
 @kb_app.command("ingest")
 def kb_ingest_cmd(
     force: bool = typer.Option(False, "--force", help="re-write pages even when unchanged"),
-    as_json: bool = typer.Option(False, "--json"),
+    as_json: bool = typer.Option(False, "--json", "-J"),
 ) -> None:
     """Ingest every manifest on disk into the knowledge base (idempotent)."""
     summary = service.kb_ingest(force=force)
@@ -385,7 +547,7 @@ def kb_search_cmd(
         None, "--has-code/--no-code", help="require (or exclude) recorded code"
     ),
     sheet: bool = typer.Option(False, "--sheet", help="write a contact sheet of the candidates"),
-    as_json: bool = typer.Option(False, "--json"),
+    as_json: bool = typer.Option(False, "--json", "-J"),
 ) -> None:
     """Search the paper knowledge base for reusable figure assets."""
     result = service.search_chart_assets(
@@ -404,17 +566,31 @@ def kb_search_cmd(
     if as_json:
         _echo_json(json.loads(result.model_dump_json()))
         return
-    typer.echo(f"{result.total} hit(s)  degraded={result.degraded}  {result.message}")
+    cli_ui.note(f"{result.total} hit(s)  degraded={result.degraded}  {result.message}")
     if result.sheet_path:
-        typer.echo(f"sheet: {result.sheet_path}")
-    for asset in result.assets:
-        kind = asset.chart_type.value if asset.chart_type else "?"
-        extra = ""
-        if asset.image_similarity is not None:
-            extra = f" img={asset.image_similarity:.2f}"
-        typer.echo(
-            f"  {asset.asset_id:<28} {kind:<12} {asset.reproduction_level or '-':<3} "
-            f"sim={asset.visual_similarity if asset.visual_similarity is not None else '-'}{extra}"
+        cli_ui.console.print(f"sheet: {cli_ui.text(result.sheet_path)}")
+    if result.assets:
+        cli_ui.show(
+            cli_ui.table(
+                "Search results",
+                ["asset", "chart", "level", "design", "useful", "similarity", "code"],
+                [
+                    [
+                        asset.asset_id,
+                        asset.chart_type.value if asset.chart_type else "?",
+                        asset.reproduction_level or "-",
+                        f"{asset.design_score:.2f}" if asset.design_score is not None else "-",
+                        f"{asset.usefulness_score:.2f}"
+                        if asset.usefulness_score is not None
+                        else "-",
+                        f"{asset.visual_similarity:.2f}"
+                        if asset.visual_similarity is not None
+                        else "-",
+                        "yes" if asset.has_code else "no",
+                    ]
+                    for asset in result.assets
+                ],
+            )
         )
 
 
@@ -429,7 +605,7 @@ def design_candidates(
     directory: Path = typer.Argument(..., exists=True, file_okay=False),
     out: Path | None = typer.Option(None, "--out"),
     limit: int = typer.Option(40, "--limit"),
-    as_json: bool = typer.Option(False, "--json"),
+    as_json: bool = typer.Option(False, "--json", "-J"),
 ) -> None:
     """Numbered sheet + contact sheet for exemplar figures (golden-set curation)."""
     from ..design import build_candidate_sheet
@@ -460,7 +636,7 @@ def design_judge_dir(
     limit: int = typer.Option(500, "--limit"),
     workers: int = typer.Option(4, "--workers"),
     unique: bool = typer.Option(True, "--unique/--all", help="skip byte-identical duplicates"),
-    as_json: bool = typer.Option(False, "--json"),
+    as_json: bool = typer.Option(False, "--json", "-J"),
 ) -> None:
     """Judge every image in a folder and write a ranked CSV (golden-set calibration)."""
     from ..design import judge_directory
@@ -503,7 +679,7 @@ def design_judge_dir(
 def design_judge_cmd(
     image: Path = typer.Argument(..., exists=True, dir_okay=False),
     caption: str = typer.Option("", "--caption"),
-    as_json: bool = typer.Option(False, "--json"),
+    as_json: bool = typer.Option(False, "--json", "-J"),
 ) -> None:
     """Judge one figure with the configured design judge (vision model or objective)."""
     from ..design_judge import DesignJudgeError, build_judge
@@ -526,7 +702,10 @@ def design_judge_cmd(
         typer.echo(f"  - {note}")
 
 
-quality_app = typer.Typer(help="Extraction quality: build a ranking sheet, calibrate weights")
+quality_app = GaxisTyper(
+    help="Extraction quality: build a ranking sheet, calibrate weights",
+    context_settings=CONTEXT_SETTINGS,
+)
 app.add_typer(quality_app, name="quality")
 
 
@@ -539,7 +718,7 @@ def quality_sheet_cmd(
     min_design: float = typer.Option(
         0.0, "--min-design", help="drop figures below this design score"
     ),
-    as_json: bool = typer.Option(False, "--json"),
+    as_json: bool = typer.Option(False, "--json", "-J"),
 ) -> None:
     """Write a human-ranking sheet (Markdown + contact sheet) for the current manifests."""
     try:
@@ -566,7 +745,7 @@ def quality_sheet_cmd(
 def quality_backfill_cmd(
     workers: int = typer.Option(4, "--workers"),
     force: bool = typer.Option(False, "--force", help="re-judge even vision-scored figures"),
-    as_json: bool = typer.Option(False, "--json"),
+    as_json: bool = typer.Option(False, "--json", "-J"),
 ) -> None:
     """Recompute crop quality + design for manifests created before those components existed."""
     result = service.quality_backfill(workers=workers, force=force)
@@ -582,7 +761,7 @@ def quality_backfill_cmd(
 @quality_app.command("calibrate")
 def quality_calibrate_cmd(
     rankings: Path = typer.Argument(..., exists=True, dir_okay=False),
-    as_json: bool = typer.Option(False, "--json"),
+    as_json: bool = typer.Option(False, "--json", "-J"),
 ) -> None:
     """Fit quality weights to a human ranking (CSV: manifest_id,human_rank)."""
     import csv
@@ -656,34 +835,52 @@ def reproduce(
     ),
     timeout: float = typer.Option(300.0, "--timeout"),
     allow_network: bool = typer.Option(False, "--allow-network"),
-    as_json: bool = typer.Option(False, "--json"),
+    as_json: bool = typer.Option(False, "--json", "-J"),
 ) -> None:
     """Service flow 2: run a figure script in the sandbox and grade the reproduction."""
     try:
-        result = service.reproduce_chart_code(
-            ReproduceChartCodeRequest(
-                manifest_id=manifest_id,
-                code_path=str(code),
-                data_path=str(data) if data else None,
-                timeout_s=timeout,
-                allow_network=allow_network,
-                engine=engine,  # type: ignore[arg-type]
+        with cli_ui.status("Running the script in the sandbox…"):
+            result = service.reproduce_chart_code(
+                ReproduceChartCodeRequest(
+                    manifest_id=manifest_id,
+                    code_path=str(code),
+                    data_path=str(data) if data else None,
+                    timeout_s=timeout,
+                    allow_network=allow_network,
+                    engine=engine,  # type: ignore[arg-type]
+                )
             )
-        )
     except GaxisError as exc:
         _fail(exc)
         return
     if as_json:
         _echo_json(json.loads(result.model_dump_json()))
         return
-    typer.echo(f"manifest: {result.manifest_id}")
-    typer.echo(f"engine:   {result.engine}   run: {result.run_status}   level: {result.level}")
-    if result.visual_similarity is not None:
-        typer.echo(f"similarity: {result.visual_similarity:.3f}")
-    for output in result.outputs:
-        typer.echo(f"  rendered: {output.path}")
-    if result.failure_reason:
-        typer.echo(f"reason:   {result.failure_reason[:300]}")
+    cli_ui.show(
+        cli_ui.kv(
+            f"Reproduction — {result.manifest_id}",
+            [
+                ("engine", result.engine),
+                ("run", result.run_status),
+                ("level", result.level),
+                (
+                    "similarity",
+                    f"{result.visual_similarity:.3f}"
+                    if result.visual_similarity is not None
+                    else "-",
+                ),
+                ("reason", result.failure_reason[:300] if result.failure_reason else "-"),
+            ],
+        )
+    )
+    if result.outputs:
+        cli_ui.show(
+            cli_ui.table(
+                "Rendered outputs",
+                ["file"],
+                [[output.path] for output in result.outputs],
+            )
+        )
 
 
 @app.command("render")
@@ -725,7 +922,7 @@ def render_cmd(
         None, "--source-asset", help="KB asset this figure follows (recorded as feedback)"
     ),
     allow_lint_errors: bool = typer.Option(False, "--allow-lint-errors"),
-    as_json: bool = typer.Option(False, "--json"),
+    as_json: bool = typer.Option(False, "--json", "-J"),
 ) -> None:
     """Render a figure from data and keep the script that produced it."""
     request = RenderRequest(
@@ -753,7 +950,8 @@ def render_cmd(
         source_asset=source_asset,
     )
     try:
-        result = render(request)
+        with cli_ui.status("Rendering figure…"):
+            result = render(request)
     except GaxisError as exc:
         _fail(exc)
         return
@@ -763,21 +961,45 @@ def render_cmd(
     if as_json:
         _echo_json(json.loads(result.model_dump_json()))
     else:
-        typer.echo(f"figure: {result.figure_id}")
-        typer.echo(f"dir:    {Path(result.manifest_path).parent}")
-        typer.echo(f"code:   {result.code_path}")
-        for output in result.outputs:
-            geometry = ""
-            if output.width_mm and output.height_mm:
-                geometry = f" ({output.width_mm:.1f}x{output.height_mm:.1f} mm"
-                geometry += f" @{output.dpi} dpi)" if output.dpi else ")"
-            typer.echo(f"wrote:  {output.path}{geometry}")
-        typer.echo(result.lint.format_text())
+        cli_ui.show(
+            cli_ui.kv(
+                f"Figure — {result.figure_id}",
+                [
+                    ("directory", Path(result.manifest_path).parent),
+                    ("code", result.code_path),
+                    ("backend", result.manifest.spec.backend),
+                    ("preset", result.manifest.spec.preset),
+                ],
+            )
+        )
+        if result.outputs:
+            cli_ui.show(
+                cli_ui.table(
+                    "Outputs",
+                    ["format", "file", "geometry"],
+                    [
+                        [
+                            output.format,
+                            output.path,
+                            (
+                                f"{output.width_mm:g} x {output.height_mm:g} mm"
+                                + (f" @{output.dpi} dpi" if output.dpi else "")
+                                if output.width_mm and output.height_mm
+                                else "-"
+                            ),
+                        ]
+                        for output in result.outputs
+                    ],
+                )
+            )
+        cli_ui.print_lint(result.lint)
     if not result.lint.ok and not allow_lint_errors:
         raise typer.Exit(code=3)
 
 
-ops_app = typer.Typer(help="Ingestion queue: checkpointed paper crawling")
+ops_app = GaxisTyper(
+    help="Ingestion queue: checkpointed paper crawling", context_settings=CONTEXT_SETTINGS
+)
 app.add_typer(ops_app, name="ops")
 
 
@@ -807,7 +1029,7 @@ def ops_run(
     limit: int = typer.Option(5, "--limit"),
     retries: int = typer.Option(2, "--retries"),
     stall_minutes: int = typer.Option(30, "--stall-minutes"),
-    as_json: bool = typer.Option(False, "--json"),
+    as_json: bool = typer.Option(False, "--json", "-J"),
 ) -> None:
     """Process pending sources; each one is checkpointed in the queue."""
     from ..ops.runner import run_queue
@@ -833,7 +1055,7 @@ def ops_run(
 
 @ops_app.command("verify")
 def ops_verify(
-    as_json: bool = typer.Option(False, "--json"),
+    as_json: bool = typer.Option(False, "--json", "-J"),
 ) -> None:
     """Check that every `done` job still has its manifests; requeue what is gone."""
     from ..config import settings
@@ -857,7 +1079,7 @@ def ops_verify(
 @ops_app.command("status")
 def ops_status(
     reset: str | None = typer.Option(None, "--reset", help="requeue one source, or 'all'"),
-    as_json: bool = typer.Option(False, "--json"),
+    as_json: bool = typer.Option(False, "--json", "-J"),
 ) -> None:
     """Show the queue, optionally requeueing failed jobs."""
     from ..ops.state import JobQueue
@@ -872,18 +1094,30 @@ def ops_status(
     if as_json:
         _echo_json({"status": state, "jobs": [job.__dict__ for job in jobs]})
         return
-    typer.echo("status: " + ", ".join(f"{key}={value}" for key, value in sorted(state.items())))
+    cli_ui.show(
+        cli_ui.table(
+            "Queue status",
+            ["state", "jobs"],
+            [[name, count] for name, count in sorted(state.items())],
+        )
+    )
     heartbeat = _queue_path().parent / "heartbeat.json"
     if heartbeat.is_file():
         payload = json.loads(heartbeat.read_text(encoding="utf-8"))
-        typer.echo(
-            f"last run: {payload.get('finished_at')} "
-            f"({len(payload.get('processed', []))} processed, {payload.get('duration_s')} s)"
+        cli_ui.note(
+            f"last run {payload.get('finished_at')} — "
+            f"{len(payload.get('processed', []))} processed in {payload.get('duration_s')} s"
         )
-    for job in jobs[:20]:
-        typer.echo(
-            f"  {job.status:<8} attempts={job.attempts} {job.source}"
-            + (f"  [{job.last_error}]" if job.last_error else "")
+    if jobs:
+        cli_ui.show(
+            cli_ui.table(
+                "Recent jobs",
+                ["status", "attempts", "source", "last error"],
+                [
+                    [job.status, job.attempts, job.source, job.last_error or "-"]
+                    for job in jobs[:20]
+                ],
+            )
         )
 
 
@@ -898,7 +1132,7 @@ def adapt(
     backend: str = typer.Option("python", "--backend"),
     out: Path | None = typer.Option(None, "--out"),
     dry_run: bool = typer.Option(False, "--dry-run", help="emit adapted code without running it"),
-    as_json: bool = typer.Option(False, "--json"),
+    as_json: bool = typer.Option(False, "--json", "-J"),
 ) -> None:
     """Adapt a verified KB template to local data (same script skeleton, new bindings)."""
     try:
@@ -918,48 +1152,79 @@ def adapt(
     if as_json:
         _echo_json(json.loads(result.model_dump_json()))
         return
-    typer.echo(f"source:  {result.source}")
-    if result.asset_ids:
-        typer.echo(f"asset:   {result.asset_ids[0]}")
-    if result.fallback_reason:
-        typer.echo(f"fallback: {result.fallback_reason}")
-    typer.echo(f"figure:  {result.figure_id}")
-    typer.echo(f"code:    {result.code_path}")
-    for output in result.outputs:
-        typer.echo(f"wrote:   {output.path}")
-    typer.echo(result.lint.format_text())
+    cli_ui.show(
+        cli_ui.kv(
+            f"Adapted figure — {result.figure_id}",
+            [
+                ("source", result.source),
+                ("asset", result.asset_ids[0] if result.asset_ids else "-"),
+                ("fallback", result.fallback_reason or "-"),
+                ("code", result.code_path),
+            ],
+        )
+    )
+    if result.outputs:
+        cli_ui.show(cli_ui.table("Outputs", ["file"], [[output.path] for output in result.outputs]))
+    cli_ui.print_lint(result.lint)
 
 
-analysis_app = typer.Typer(help="Analysis recipes: table -> table steps for figures")
+analysis_app = GaxisTyper(
+    help="Analysis recipes: table -> table steps for figures", context_settings=CONTEXT_SETTINGS
+)
 app.add_typer(analysis_app, name="analysis")
 
 
 @analysis_app.command("list")
-def analysis_list(as_json: bool = typer.Option(False, "--json")) -> None:
+def analysis_list(as_json: bool = typer.Option(False, "--json", "-J")) -> None:
     """List analysis recipes (input contract, outputs, provenance)."""
     recipes = service.analysis_recipes()
     if as_json:
         _echo_json(recipes)
         return
-    for recipe in recipes:
-        typer.echo(f"{recipe['id']}: {recipe['title']}")
-        typer.echo(f"  input:   {recipe['input']}")
-        typer.echo(f"  outputs: {', '.join(recipe['outputs'])}")
-        typer.echo(f"  note:    {recipe['note']}")
+    cli_ui.show(
+        cli_ui.table(
+            "Analysis recipes",
+            ["recipe", "title", "input", "outputs", "note"],
+            [
+                [
+                    recipe["id"],
+                    recipe["title"],
+                    recipe["input"],
+                    ", ".join(recipe["outputs"]),
+                    recipe["note"],
+                ]
+                for recipe in recipes
+            ],
+            styles=[None, None, None, None, "dim"],
+        )
+    )
 
 
 @analysis_app.command("workflows")
-def analysis_workflows_cmd(as_json: bool = typer.Option(False, "--json")) -> None:
+def analysis_workflows_cmd(as_json: bool = typer.Option(False, "--json", "-J")) -> None:
     """List Snakemake workflow recipes (scaffold + validate; bacmap runs them)."""
     workflows = service.analysis_workflows()
     if as_json:
         _echo_json(workflows)
         return
-    for workflow in workflows:
-        typer.echo(f"{workflow['id']} ({workflow['version']}): {workflow['note']}")
-        typer.echo(f"  inputs:  {', '.join(workflow['inputs'])}")
-        typer.echo(f"  outputs: {', '.join(workflow['outputs'])}")
-        typer.echo(f"  tools:   {', '.join(workflow['tools'])}")
+    cli_ui.show(
+        cli_ui.table(
+            "Workflow recipes",
+            ["workflow", "version", "inputs", "outputs", "tools", "note"],
+            [
+                [
+                    workflow["id"],
+                    workflow["version"],
+                    ", ".join(workflow["inputs"]),
+                    ", ".join(workflow["outputs"]),
+                    ", ".join(workflow["tools"]),
+                    workflow["note"],
+                ]
+                for workflow in workflows
+            ],
+            styles=[None, None, None, None, None, "dim"],
+        )
+    )
 
 
 @analysis_app.command("scaffold")
@@ -976,7 +1241,7 @@ def analysis_scaffold_cmd(
         "", "--container", help="pinned IQ-TREE image (digest preferred)"
     ),
     check: bool = typer.Option(False, "--check", help="validate with `snakemake -n`"),
-    as_json: bool = typer.Option(False, "--json"),
+    as_json: bool = typer.Option(False, "--json", "-J"),
 ) -> None:
     """Generate a Snakemake project for an analysis gaxis does not execute itself."""
     try:
@@ -1038,7 +1303,7 @@ def analysis_run_cmd(
     group_a: str | None = typer.Option(None, "--group-a"),
     group_b: str | None = typer.Option(None, "--group-b"),
     alpha: float = typer.Option(0.05, "--alpha"),
-    as_json: bool = typer.Option(False, "--json"),
+    as_json: bool = typer.Option(False, "--json", "-J"),
 ) -> None:
     """Run an analysis recipe on a user table (no bioinformatics re-computation)."""
     from ..models.analysis import (
@@ -1096,14 +1361,17 @@ def analysis_run_cmd(
         )
 
 
-recipe_app = typer.Typer(help="Curated table-to-figure recipes (same contracts as MCP)")
+recipe_app = GaxisTyper(
+    help="Curated table-to-figure recipes (same contracts as MCP)",
+    context_settings=CONTEXT_SETTINGS,
+)
 app.add_typer(recipe_app, name="recipe")
 
 
 @recipe_app.command("list")
 def recipe_list(
     chart: str | None = typer.Option(None, "--chart"),
-    as_json: bool = typer.Option(False, "--json"),
+    as_json: bool = typer.Option(False, "--json", "-J"),
 ) -> None:
     """List figure recipes and their input contracts."""
     from ..models.recipe import ListFigureRecipesRequest
@@ -1114,14 +1382,24 @@ def recipe_list(
     if as_json:
         _echo_json(json.loads(result.model_dump_json()))
         return
-    for recipe in result.recipes:
-        kind = recipe.chart_type.value if recipe.chart_type else recipe.kind
-        typer.echo(f"{recipe.recipe_id}: {recipe.title}  [{kind}, {recipe.preset}]")
-        typer.echo(f"  required: {', '.join(recipe.required_columns)}")
-        if recipe.optional_columns:
-            typer.echo(f"  optional: {', '.join(recipe.optional_columns)}")
-        if recipe.description:
-            typer.echo(f"  {recipe.description}")
+    cli_ui.show(
+        cli_ui.table(
+            "Figure recipes",
+            ["recipe", "kind", "preset", "required", "optional", "description"],
+            [
+                [
+                    recipe.recipe_id,
+                    recipe.chart_type.value if recipe.chart_type else recipe.kind,
+                    recipe.preset,
+                    ", ".join(recipe.required_columns) or "-",
+                    ", ".join(recipe.optional_columns) or "-",
+                    recipe.description,
+                ]
+                for recipe in result.recipes
+            ],
+            styles=[None, None, None, None, None, "dim"],
+        )
+    )
 
 
 @recipe_app.command("catalog")
@@ -1165,7 +1443,7 @@ def recipe_render(
     ),
     layout: str | None = typer.Option(None, "--layout", help="grid override, e.g. 1x4"),
     dry_run: bool = typer.Option(False, "--dry-run"),
-    as_json: bool = typer.Option(False, "--json"),
+    as_json: bool = typer.Option(False, "--json", "-J"),
 ) -> None:
     """Render a curated recipe after checking its required columns."""
     from ..models.recipe import RenderFigureRecipeRequest
@@ -1211,12 +1489,35 @@ def recipe_render(
     if as_json:
         _echo_json(json.loads(result.model_dump_json()))
         return
-    typer.echo(f"recipe: {result.recipe_id}")
-    typer.echo(f"figure: {result.figure_id}")
-    typer.echo(f"code:   {result.code_path}")
-    for output in result.outputs:
-        typer.echo(f"wrote:  {output.path}")
-    typer.echo(result.lint.format_text())
+    cli_ui.show(
+        cli_ui.kv(
+            f"Recipe — {result.recipe_id}",
+            [
+                ("kind", result.kind),
+                ("figure", result.figure_id),
+                ("code", result.code_path or "-"),
+                ("analysis run", result.analysis_run_id or "-"),
+            ],
+        )
+    )
+    if result.panels:
+        cli_ui.show(
+            cli_ui.table(
+                "Panels",
+                ["label", "recipe", "figure"],
+                [
+                    [
+                        panel.get("label", "-"),
+                        panel.get("recipe_id", "-"),
+                        panel.get("figure_id", "-"),
+                    ]
+                    for panel in result.panels
+                ],
+            )
+        )
+    if result.outputs:
+        cli_ui.show(cli_ui.table("Outputs", ["file"], [[output.path] for output in result.outputs]))
+    cli_ui.print_lint(result.lint)
 
 
 @app.command("reconstruct")
@@ -1234,7 +1535,7 @@ def reconstruct_cmd(
     max_side: int | None = typer.Option(
         None, "--max-side", help="image long side sent to the model"
     ),
-    as_json: bool = typer.Option(False, "--json"),
+    as_json: bool = typer.Option(False, "--json", "-J"),
 ) -> None:
     """LLM writes (or repairs) figure code; the sandbox grades it against the paper image."""
     try:
@@ -1291,7 +1592,7 @@ def reproduce_paper_cmd(
     rounds: int | None = typer.Option(
         None, "--rounds", help="reconstruction rounds (default from config)"
     ),
-    as_json: bool = typer.Option(False, "--json"),
+    as_json: bool = typer.Option(False, "--json", "-J"),
 ) -> None:
     """Reproduce every suitable figure of one ingested paper."""
     from ..config import settings
@@ -1341,7 +1642,7 @@ def compose(
         False, "--uniform", help="re-render panels at the composition preset and cell size"
     ),
     out: Path | None = typer.Option(None, "--out"),
-    as_json: bool = typer.Option(False, "--json"),
+    as_json: bool = typer.Option(False, "--json", "-J"),
 ) -> None:
     """Compose already-rendered panels into one publication page (vector, no re-render)."""
     identifiers = [part.strip() for part in panels.split(",") if part.strip()]
@@ -1370,15 +1671,27 @@ def compose(
     if as_json:
         _echo_json(json.loads(manifest.model_dump_json()))
         return
-    typer.echo(f"composition: {manifest.composition_id}")
     rows, cols = manifest.layout
-    typer.echo(f"layout:      {rows}x{cols}  {manifest.width_mm}x{manifest.height_mm} mm")
-    typer.echo(f"pdf:         {manifest.output_pdf}")
-    if manifest.output_png:
-        typer.echo(f"png:         {manifest.output_png}")
-    for panel in manifest.panels:
-        typer.echo(f"  {panel.label or '-':<2} {panel.manifest_id}")
-    typer.echo(manifest.lint.format_text())
+    cli_ui.show(
+        cli_ui.kv(
+            f"Composition — {manifest.composition_id}",
+            [
+                ("layout", f"{rows} x {cols}"),
+                ("page", f"{manifest.width_mm:g} x {manifest.height_mm:g} mm"),
+                ("pdf", manifest.output_pdf),
+                ("png", manifest.output_png or "-"),
+            ],
+        )
+    )
+    if manifest.panels:
+        cli_ui.show(
+            cli_ui.table(
+                "Panels",
+                ["label", "manifest"],
+                [[panel.label or "-", panel.manifest_id] for panel in manifest.panels],
+            )
+        )
+    cli_ui.print_lint(manifest.lint)
 
 
 @app.command()
@@ -1387,7 +1700,7 @@ def lint(
     preset: str = typer.Option("default", "--preset", "-p"),
     width: float | None = typer.Option(None, "--width", help="expected width in mm"),
     height: float | None = typer.Option(None, "--height", help="expected height in mm"),
-    as_json: bool = typer.Option(False, "--json"),
+    as_json: bool = typer.Option(False, "--json", "-J"),
 ) -> None:
     """Check finished figures against a journal preset (language independent)."""
     try:
@@ -1398,22 +1711,39 @@ def lint(
     if as_json:
         _echo_json(json.loads(report.model_dump_json()))
     else:
-        typer.echo(report.format_text())
+        cli_ui.print_lint(report)
     if not report.ok:
         raise typer.Exit(code=3)
 
 
 @app.command()
-def health(as_json: bool = typer.Option(False, "--json")) -> None:
+def health(as_json: bool = typer.Option(False, "--json", "-J")) -> None:
     """Read-only probe: backends, presets, stage readiness."""
     status = service.health()
     if as_json:
         _echo_json(json.loads(status.model_dump_json()))
         return
-    typer.echo(f"gaxis {status.version}  ok={status.ok}  data_root={status.data_root}")
-    typer.echo(f"backends: matplotlib={status.python_backend}  Rscript={status.r_backend}")
-    for name, state in status.stages.items():
-        typer.echo(f"  {name:<26} {state}")
+    cli_ui.show(
+        cli_ui.kv(
+            f"gaxis {status.version}",
+            [
+                ("ok", "yes" if status.ok else "no"),
+                ("data root", status.data_root),
+                ("matplotlib", "available" if status.python_backend else "missing"),
+                ("Rscript", "available" if status.r_backend else "missing"),
+                ("presets", ", ".join(status.presets)),
+                ("message", status.message or "-"),
+            ],
+        )
+    )
+    if status.stages:
+        cli_ui.show(
+            cli_ui.table(
+                "Stages",
+                ["stage", "state"],
+                [[name, state] for name, state in status.stages.items()],
+            )
+        )
 
 
 if __name__ == "__main__":  # pragma: no cover

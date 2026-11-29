@@ -54,7 +54,7 @@ pixi run gaxis render --data examples/demo/expr.tsv --chart bar \
   --out data/demo
 pixi run gaxis render --data examples/demo/expr.tsv --preset asm \
   --backend r --out data/demo-r            # same figure via ggplot2
-pixi run gaxis tools                   # frozen MCP contract + data classes
+pixi run gaxis tools                   # frozen MCP contract table (--json for hosts)
 cp gaxis.example.toml gaxis.toml     # confirmation threshold, ingest mode, gbrain wiring
 pixi run gaxis config                # effective configuration
 pixi run gaxis plan "grouped bar chart with error bars, Nature Microbiology"
