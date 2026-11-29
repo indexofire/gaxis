@@ -204,3 +204,11 @@ def test_recipe_catalog_lists_all_kinds() -> None:
     html = recipe_catalog(fmt="html")
     assert "<table>" in html
     assert "pcoa-grouped-scatter" in html
+
+
+def test_recipe_catalog_is_bilingual() -> None:
+    from gaxis.service import recipe_catalog
+
+    zh = recipe_catalog(lang="zh")
+    assert "分析 recipe" in zh
+    assert "图 recipe" in zh

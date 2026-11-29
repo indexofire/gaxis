@@ -48,8 +48,9 @@ gbrain = "bash scripts/gbrain.sh"
 check = { cmd = "ruff check . && ruff format --check . && mypy src && pytest -q", depends-on = [] }
 fmt = "ruff format . && ruff check --fix ."
 test = "pytest -q"
-docs-serve = "mkdocs serve"
-docs-build = "mkdocs build --strict"
+docs-recipes = "python scripts/build_recipes_doc.py"
+docs-serve = { cmd = "mkdocs serve", depends-on = ["docs-recipes"] }
+docs-build = { cmd = "mkdocs build --strict", depends-on = ["docs-recipes"] }
 review = "python scripts/review_matrix.py"
 render-demo = "gaxis render --data examples/demo/expr.tsv --chart bar --x genotype --y expr_fpkm --hue condition --preset nature_microbiology --out data/demo"
 render-demo-r = "gaxis render --data examples/demo/expr.tsv --chart bar --x genotype --y expr_fpkm --hue condition --backend r --preset asm --out data/demo-r"

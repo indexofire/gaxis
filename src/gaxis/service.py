@@ -1793,7 +1793,7 @@ def render_figure_recipe(request: RenderFigureRecipeRequest) -> RenderFigureReci
     )
 
 
-def recipe_catalog(*, fmt: str = "md") -> str:
+def recipe_catalog(*, fmt: str = "md", lang: str = "en") -> str:
     """One browsable page for analysis, figure and workflow recipes."""
 
     def cell(value: object) -> str:
@@ -1803,10 +1803,31 @@ def recipe_catalog(*, fmt: str = "md") -> str:
     figures = figure_recipes().recipes
     analyses = analysis_recipes()
     workflows = analysis_workflows()
+    t = {
+        "title": "gaxis recipe catalog" if lang != "zh" else "gaxis recipe 目录",
+        "analysis": "Analysis recipes (table -> table)"
+        if lang != "zh"
+        else "分析 recipe（表 → 表）",  # noqa: RUF001
+        "figure": "Figure recipes (table -> figure)" if lang != "zh" else "图 recipe（表 → 图）",  # noqa: RUF001
+        "workflow": "Workflow recipes (Snakemake)"
+        if lang != "zh"
+        else "工作流 recipe（Snakemake）",  # noqa: RUF001
+        "id": "id",
+        "name": "title" if lang != "zh" else "标题",
+        "input": "input" if lang != "zh" else "输入",
+        "outputs": "outputs" if lang != "zh" else "输出",
+        "params": "params" if lang != "zh" else "参数",
+        "note": "note" if lang != "zh" else "说明",
+        "kind": "kind" if lang != "zh" else "类型",
+        "required": "required" if lang != "zh" else "必需列",
+        "optional": "optional" if lang != "zh" else "可选列",
+        "analysis_link": "analysis" if lang != "zh" else "关联分析",
+        "tools": "tools" if lang != "zh" else "工具",
+    }
     if fmt == "html":
-        lines = ["<h1>gaxis recipe catalog</h1>"]
+        lines = [f"<h1>{t['title']}</h1>"]
         lines.append(
-            "<h2>Analysis recipes</h2><table><tr>"
+            f"<h2>{t['analysis']}</h2><table><tr>"
             "<th>id</th><th>title</th><th>input</th><th>outputs</th><th>params</th><th>note</th></tr>"
         )
         for analysis in analyses:
@@ -1819,7 +1840,7 @@ def recipe_catalog(*, fmt: str = "md") -> str:
                 + "</tr>"
             )
         lines.append(
-            "</table><h2>Figure recipes</h2><table><tr>"
+            f"</table><h2>{t['figure']}</h2><table><tr>"
             "<th>id</th><th>title</th><th>kind</th><th>required</th><th>optional</th>"
             "<th>analysis</th></tr>"
         )
@@ -1840,7 +1861,7 @@ def recipe_catalog(*, fmt: str = "md") -> str:
                 + "</tr>"
             )
         lines.append(
-            "</table><h2>Workflow recipes</h2><table><tr>"
+            f"</table><h2>{t['workflow']}</h2><table><tr>"
             "<th>id</th><th>inputs</th><th>outputs</th><th>tools</th></tr>"
         )
         for workflow in workflows:
@@ -1856,11 +1877,12 @@ def recipe_catalog(*, fmt: str = "md") -> str:
         return "\n".join(lines) + "\n"
 
     lines = [
-        "# gaxis recipe catalog",
+        f"# {t['title']}",
         "",
-        "## Analysis recipes (table -> table)",
+        f"## {t['analysis']}",
         "",
-        "| id | title | input | outputs | params | note |",
+        f"| {t['id']} | {t['name']} | {t['input']} | {t['outputs']} "
+        f"| {t['params']} | {t['note']} |",
         "|---|---|---|---|---|---|",
     ]
     for analysis in analyses:
@@ -1874,9 +1896,10 @@ def recipe_catalog(*, fmt: str = "md") -> str:
         )
     lines += [
         "",
-        "## Figure recipes (table -> figure)",
+        f"## {t['figure']}",
         "",
-        "| id | title | kind | required | optional | analysis |",
+        f"| {t['id']} | {t['name']} | {t['kind']} | {t['required']} "
+        f"| {t['optional']} | {t['analysis_link']} |",
         "|---|---|---|---|---|---|",
     ]
     for figure in figures:
@@ -1897,9 +1920,9 @@ def recipe_catalog(*, fmt: str = "md") -> str:
         )
     lines += [
         "",
-        "## Workflow recipes (Snakemake)",
+        f"## {t['workflow']}",
         "",
-        "| id | inputs | outputs | tools |",
+        f"| {t['id']} | {t['input']} | {t['outputs']} | {t['tools']} |",
         "|---|---|---|---|",
     ]
     for workflow in workflows:

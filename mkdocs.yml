@@ -75,6 +75,7 @@ plugins:
             Reference: 参考
             CLI: 命令行
             Configuration: 配置
+            Recipe catalog: Recipe 目录
             MCP tool contract: MCP 工具契约
             Journal presets and lint: 期刊预设与 lint
             Service flows: 服务流程
@@ -149,6 +150,7 @@ nav:
   - Reference:
       - CLI: reference/cli.md
       - Configuration: reference/configuration.md
+      - Recipe catalog: recipes.md
       - MCP tool contract: mcp-tools.md
       - Journal presets and lint: presets.md
       - Service flows: service-flows.md
