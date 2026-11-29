@@ -146,3 +146,32 @@ def test_composite_dry_run_is_refused(tmp_path: Path) -> None:
             RenderFigureRecipeRequest(recipe_id="amr-summary", data_path=str(table), dry_run=True)
         )
     assert excinfo.value.code == "dry_run_not_supported"
+
+
+def test_tree_composite_accepts_tree_inputs(tmp_path: Path) -> None:
+    amr = tmp_path / "amr.csv"
+    amr.write_text(
+        "sample,gene,gene_class\n"
+        "S1,blaCTX-M,beta-lactam\nS1,sul1,sulfonamide\n"
+        "S2,blaCTX-M,beta-lactam\nS2,sul1,sulfonamide\n"
+        "S3,blaCTX-M,beta-lactam\nS3,sul1,sulfonamide\n",
+        encoding="utf-8",
+    )
+    tree = tmp_path / "tree_edges.csv"
+    tree.write_text(
+        "parent,child,branch_length,is_tip,amr_class\n"
+        "root,X,0.3,0,\nX,A,0.1,1,beta-lactam\nX,B,0.2,1,sulfonamide\n",
+        encoding="utf-8",
+    )
+    result = render_figure_recipe(
+        RenderFigureRecipeRequest(
+            recipe_id="amr-tree-summary",
+            data_path=str(amr),
+            out_dir=str(tmp_path / "composite"),
+            run_analysis=True,
+            inputs={"tree_edges": str(tree)},
+        )
+    )
+    assert result.kind == "composite"
+    assert [panel["label"] for panel in result.panels] == ["A", "B", "C"]
+    assert result.lint.ok, result.lint.format_text()

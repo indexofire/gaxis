@@ -87,6 +87,25 @@ long gene labels by 90° so a 1×2 page stays readable.
 
 ![bacmap composite example](/gaxis/assets/example-bacmap-composite.png)
 
+## Three-panel summary (network + tree + prevalence)
+
+```bash
+# 1) Newick from the SNP-tree workflow, with tip metadata
+pixi run gaxis analysis run newick-to-table \
+  --input results/tree.nwk --metadata metadata.csv --out data/analysis
+
+# 2) One composite call
+pixi run gaxis recipe render amr-tree-summary \
+  --data data/bacmap-export/amr_long.csv --run-analysis \
+  --table tree_edges=data/analysis/<tree-run>/tree_edges.csv \
+  --out data/figures
+```
+
+The AMR analysis supplies the network and prevalence panels; `tree_edges` supplies the tree.
+The tree/network share the AMR class palette automatically. Layout is 1×3 with A/B/C labels.
+
+![tree composite example](/gaxis/assets/example-amr-tree-summary.png)
+
 ## Host script (one MCP call)
 
 `integrations/bacmap_run_figure.py` is the thin host orchestration:

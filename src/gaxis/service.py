@@ -1613,6 +1613,7 @@ def _render_composite(
         analysis = _run_recipe_analysis(recipe, Path(request.data_path), request.analysis_params)
         analysis_run_id = analysis.run_id
         available = {key: Path(value) for key, value in analysis.outputs.items()}
+        available.update({key: Path(value) for key, value in request.inputs.items()})
         if not request.color_map:
             palette_file = analysis.outputs.get("palette")
             if palette_file and Path(palette_file).is_file():

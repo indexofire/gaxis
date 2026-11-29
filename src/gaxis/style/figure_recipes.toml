@@ -41,7 +41,6 @@ x = "parent"
 y = "child"
 weight = "branch_length"
 hue = "amr_class"
-annotations = ["source"]
 preset = "asm"
 required = ["parent", "child", "branch_length"]
 optional = ["amr_class", "source", "is_tip"]
@@ -57,4 +56,18 @@ analysis = "amr-cooccurrence"
 panels = [
   { recipe = "amr-network", label = "A" },
   { recipe = "amr-prevalence-bar", label = "B" },
+]
+
+[[recipe]]
+id = "amr-tree-summary"
+title = "AMR network + SNP tree + prevalence"
+description = "Network and prevalence from the AMR table; tree from newick-to-table (passed as tree_edges)."
+kind = "composite"
+layout = "1x3"
+preset = "asm"
+analysis = "amr-cooccurrence"
+panels = [
+  { recipe = "amr-network", label = "A" },
+  { recipe = "snp-tree", label = "B", input_key = "tree_edges" },
+  { recipe = "amr-prevalence-bar", label = "C" },
 ]
