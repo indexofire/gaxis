@@ -52,7 +52,8 @@ note: knowledge base disabled ([knowledge] enabled = false) …
 - Briefs in both Chinese and English (a brief like "draw a grouped bar chart with error bars, colour-blind friendly, for mBio" is recognized just the same);
 - Chart type / journal preset / palette / backend / error bars / multi-panel / log axes / legend position are all recognized; **anything unrecognized goes into `open_questions`, never silently guessed**;
 - `confidence` and `degraded` state explicitly that "this is a heuristic draft, not a retrieval result";
-- Once data is available, `render_chart_from_data` / `adapt_chart_code` are real, working paths (6 chart types × 2 backends × 7 journal presets, 36/36 lint clean).
+- Once data is available, `render_chart_from_data` / `adapt_chart_code` are real, working paths
+  (8 chart types × 2 backends × 7 journal presets; the review matrix prints a 6×3×2 contact sheet).
 
 **M3 is complete**: when the knowledge base is available, `plan_chart_from_brief` puts retrieved cases into `matches`, writes their asset_id into `plan.candidate_asset_ids`, and raises `confidence` by hit count (+0.05 each, capped at 0.9). If nothing in the KB matches, `message` says plainly "no knowledge-base case matched" instead of pretending a search happened.
 
@@ -108,7 +109,15 @@ Source types (`source_kind`, determined offline, `src/gaxis/acquire/identifiers.
 | Batch reproduction | **Available**: `reproduce-paper` / `ops enqueue --kind reproduce`, selected by pairing confidence, explicitly returning `needs_data`/`needs_env` |
 | User-data adaptation + lint + manifest | **Available** |
 
-Parts not yet wired up: auto-installing paper-repo dependencies already has per-paper mirrors (`requirements.txt`/`DESCRIPTION`), but in-repo data discovery, table/supplementary (SI) parsing, and OCR for scanned PDFs remain to be implemented; the corresponding limitations are stated in the feature documentation, not hidden.
+Parts not yet wired up: auto-installing paper-repo dependencies already has per-paper mirrors
+(`requirements.txt`/`DESCRIPTION`), but in-repo data discovery, table/supplementary (SI) parsing,
+and OCR for scanned PDFs remain to be implemented; the corresponding limitations are stated in
+the feature documentation, not hidden.
+
+For bacmap, the practical integration is already live: a run exports `amr_long.csv` (and optional
+tree metadata), then one `render_figure_recipe` call produces a 1×2 or 2×2 composite. The generic
+`bacmap_chart_*` proxy exposes the same twelve tools under bacmap's profile ceiling. See
+[bacmap integration](bacmap-integration.md).
 
 ### 2.3 Where the judgment logic lives
 
@@ -141,9 +150,9 @@ Environment variables can override temporarily: `GAXIS_CONFIRM_MODE`, `GAXIS_CON
 The user first completes single-panel figures one by one (each one is an independent figure: its own `figure.py`/`figure.R`, manifest, lint), and does the panel assembly later. Two prerequisites are therefore built in now:
 
 1. **Panel scripts can be "source-included" without hitting disk**: run `figure.R` / `figure.py` with `GAXIS_PANEL_SOURCE=1` set; the script only builds the plot object and writes no files — patchwork/cowplot (R) or subfigure (matplotlib) can consume it directly for layout, and vector output is not rasterized.
-2. **The evidence chain is composable**: every panel has `figure_id` + manifest (`code_sha256`, `data.sha256`); the future `compose_panels` only needs to reference the child manifests instead of re-rendering.
+2. **The evidence chain is composable**: every panel has `figure_id` + manifest (`code_sha256`, `data.sha256`); `compose_panels` references the child manifests instead of re-rendering.
 
-`compose_panels` (contract v2.6) is already available: it places the **PDF** of already-rendered panels directly onto one page (vectors preserved, nothing re-drawn), arranged by `ROWSxCOLS` or an automatic grid, with optional A/B/C labels, and outputs a `CompositionManifest`:
+`compose_panels` (contract v3.4) is available: it places the **PDF** of already-rendered panels directly onto one page (vectors preserved, nothing re-drawn), arranged by `ROWSxCOLS` or an automatic grid, with optional A/B/C labels, and outputs a `CompositionManifest`:
 
 ```
 CompositionManifest {
@@ -191,4 +200,6 @@ The page format follows `examples/paper-kb-page.example.md`; retrieval is verifi
 1. The entry point accepts **documents (PDF) and identifiers such as DOI / PubMed ID** — offline classification and deduplication are implemented; networked parsing comes in M1.
 2. Service 2 is **knowledge-base-first**: parse the paper's figure needs first; if the KB has matching items, show them to the user first; only if the user is unsatisfied do we deeply parse the paper's implementation — `mode="kb_first"` is the default; only `full` pays the parse/reproduce cost.
 3. **Confirmation thresholds live in the config file**: `auto/always/never` + `min_confidence`; the host does not have to decide on its own — implemented.
-4. **Multi-panel comes later**: single panels first, then compose with R (patchwork/cowplot) — the "source-include without hitting disk" hook is in place, and `compose_panels` is scheduled for M4.
+4. **Multi-panel**: single panels first, then compose; `compose_panels` is implemented (vector PDF
+   placement, A/B/C labels, `CompositionManifest`), and the "source-include without hitting disk"
+   hook exists for custom R layouts.

@@ -107,8 +107,10 @@ network, tree, per-gene prevalence, per-class prevalence.
 
 When the bacmap run contains a cgMLST tree (`cgmlst/*/core.treefile`), the host tool converts it
 with `newick-to-table` (joining `species`/`serotype`/`st` from the run summaries) and uses the
-species-coloured composite; no `--tree-edges` needed. If summaries are absent it falls back to a
-plain tree. The example below is a real bacmap cgMLST run with AMR calls.
+richest metadata that actually varies: `source` → `st` → `species`, falling back to a plain tree
+when summaries are absent. `tree_annotation="species"|"st"|"source"|"none"` forces a column or a
+plain tree. The example below is a real bacmap cgMLST run with AMR calls and ST-coloured tips; see
+[bacmap integration](../bacmap-integration.md) for the full boundary and failure modes.
 
 ![tree composite example](/gaxis/assets/example-amr-tree-summary.png)
 

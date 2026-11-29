@@ -52,7 +52,8 @@ note: knowledge base disabled ([knowledge] enabled = false) …
 - 中英双语 brief（"画分组柱状图，带误差棒，色盲友好，投 mBio" 同样识别）；
 - 图型 / 期刊预设 / 配色 / 后端 / 误差棒 / 多面板 / 对数轴 / 图例位置都能识别，**识别不到的进 `open_questions`，不会静默猜**；
 - `confidence` 与 `degraded` 明示"这是启发式草案，不是检索结果"；
-- 数据到位后，`render_chart_from_data` / `adapt_chart_code` 已经是可用的真实通路（6 图型 × 2 后端 × 7 期刊预设，36/36 lint clean）。
+- 数据到位后，`render_chart_from_data` / `adapt_chart_code` 已经是可用的真实通路
+  （8 图型 × 2 后端 × 7 期刊预设；review 矩阵输出 6×3×2 对照表）。
 
 **M3 已完成**：`plan_chart_from_brief` 会在知识库可用时把检索到的案例放进 `matches`，并把它们的 asset_id 写进 `plan.candidate_asset_ids`、按命中数量抬高 `confidence`（每次 +0.05，上限 0.9）。若库里没有匹配，`message` 明说"no knowledge-base case matched"，而不是假装检索过。
 
@@ -142,9 +143,9 @@ min_confidence = 0.6   # auto 模式下，低于此值必须先与用户确认
 用户先逐个完成单面板图（每张都是独立 figure：自己的 `figure.py`/`figure.R`、manifest、lint），后期再做拼版。为此现在就把两个前提做进去了：
 
 1. **面板脚本可被"源引入"而不落盘**：设置 `GAXIS_PANEL_SOURCE=1` 运行 `figure.R` / `figure.py`，脚本只构建图对象不写文件 —— patchwork/cowplot（R）或 subfigure（matplotlib）可以直接拿它排版，矢量输出不被栅格化。
-2. **证据链可组合**：每张面板都有 `figure_id` + manifest（`code_sha256`、`data.sha256`），将来的 `compose_panels` 只需引用子 manifest，不用重新渲染。
+2. **证据链可组合**：每张面板都有 `figure_id` + manifest（`code_sha256`、`data.sha256`），`compose_panels` 引用子 manifest，不用重新渲染。
 
-`compose_panels`（契约 v2.1）已经可用：把已渲染面板的 **PDF** 直接摆到一页（矢量保留、不重绘），
+`compose_panels`（契约 v3.4）已经可用：把已渲染面板的 **PDF** 直接摆到一页（矢量保留、不重绘），
 按 `ROWSxCOLS` 或自动网格排列，可加 A/B/C 标注，输出 `CompositionManifest`：
 
 ```
@@ -193,4 +194,5 @@ R 路线（首选，用户指定）：`patchwork`/`cowplot` 源引入面板脚�
 1. 入口接受**文档（PDF）与 DOI / PubMed ID 等标识符** —— 已实现离线分类与去重，联网解析在 M1。
 2. 服务 2 **知识库优先**：先解析论文里的插图需求，库里有符合的先给用户看；用户不满意才深度解析论文实现 —— `mode="kb_first"` 为默认，`full` 才付解析/复现代价。
 3. **确认阈值写进配置文件**，`auto/always/never` + `min_confidence`，宿主不用自己判断 —— 已实现。
-4. **多面板后期做**：先单面板，再用 R（patchwork/cowplot）组合 —— 已加"源引入不落盘"钩子，`compose_panels` 排入 M4。
+4. **多面板**：先单面板再合成；`compose_panels` 已实现（矢量 PDF 摆放、A/B/C 标签、
+   `CompositionManifest`），并保留"源引入不落盘"钩子供自定义 R 布局使用。
