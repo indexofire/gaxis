@@ -1117,6 +1117,24 @@ def recipe_list(
             typer.echo(f"  {recipe.description}")
 
 
+@recipe_app.command("catalog")
+def recipe_catalog_cmd(
+    out: Path | None = typer.Option(None, "--out", help="write the catalog to this file"),
+    fmt: str = typer.Option("md", "--format", help="md | html"),
+) -> None:
+    """Print or write a browsable catalog of analysis, figure and workflow recipes."""
+    if fmt not in {"md", "html"}:
+        _fail(GaxisError("bad_parameter", "format must be md or html"))
+        return
+    content = service.recipe_catalog(fmt=fmt)
+    if out:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(content, encoding="utf-8")
+        typer.echo(f"wrote: {out}")
+        return
+    typer.echo(content)
+
+
 @recipe_app.command("render")
 def recipe_render(
     recipe_id: str = typer.Argument(..., help="recipe id, e.g. amr-network"),

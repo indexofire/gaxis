@@ -49,6 +49,15 @@ pixi run gaxis recipe render differential-bar \
 
 输出：两组均值、差值、置换 p、BH 校正 p。条形图只画差值；显著性应写进图注，默认不画星号。
 
+## 浏览 recipe
+
+```bash
+pixi run gaxis recipe catalog --out docs/recipes.md
+pixi run gaxis recipe catalog --format html --out recipes.html
+```
+
+一页列出 analysis、figure、workflow recipe 及其输入契约和参数。
+
 ## 边界
 
 - gaxis 不计算输入距离、排序输入或分组；

@@ -101,6 +101,7 @@ Single-figure reproduction → grading → automatic assetization + KB refresh.
 | Command | Meaning |
 |---|---|
 | `gaxis recipe list [--chart TYPE] [--json]` | curated table→figure contracts |
+| `gaxis recipe catalog [--format md\|html] [--out FILE]` | one browsable page: analysis, figure and workflow recipes |
 | `gaxis recipe render amr-network --data edges.csv [--color-map palette.json] [--out DIR] [--dry-run]` | check required columns, then render |
 | `gaxis recipe render amr-network --data amr_long.csv --run-analysis [--min-prevalence F] [--min-support N] [--analysis-weight jaccard\|count]` | run the recipe's analysis first, then render |
 | `gaxis recipe render amr-summary --data amr_long.csv --run-analysis` | composite recipe (1×2) in one call; `--table key=path` reuses precomputed tables |

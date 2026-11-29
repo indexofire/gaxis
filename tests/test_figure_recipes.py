@@ -192,3 +192,15 @@ def test_analysis_params_are_typed() -> None:
         analysis_params=AmrCooccurrenceParams(min_prevalence=0.5),
     )
     assert request.analysis_params.min_prevalence == 0.5
+
+
+def test_recipe_catalog_lists_all_kinds() -> None:
+    from gaxis.service import recipe_catalog
+
+    markdown = recipe_catalog()
+    assert "amr-cooccurrence" in markdown
+    assert "amr-tree-summary" in markdown
+    assert "snp-tree" in markdown
+    html = recipe_catalog(fmt="html")
+    assert "<table>" in html
+    assert "pcoa-grouped-scatter" in html

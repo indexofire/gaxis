@@ -26,6 +26,8 @@ Format: keep-a-changelog-ish. Versions follow `pyproject.toml`.
   (`https://github. com/owner/repo`) are rejoined before matching; local PDF ingestion now runs
   code discovery too (it previously only ran for DOI/URL sources).
 
+- **Recipe catalog**: `gaxis recipe catalog` prints/writes one Markdown or HTML page covering
+  analysis, figure and workflow recipes (input contracts, parameters, outputs).
 - **PCoA metadata**: `pcoa --metadata metadata.csv` joins sample metadata into the coordinates
   (missing samples listed in `metadata_missing.txt`), and `pcoa-grouped-scatter` uses `group` as
   hue.

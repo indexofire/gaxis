@@ -1793,6 +1793,126 @@ def render_figure_recipe(request: RenderFigureRecipeRequest) -> RenderFigureReci
     )
 
 
+def recipe_catalog(*, fmt: str = "md") -> str:
+    """One browsable page for analysis, figure and workflow recipes."""
+
+    def cell(value: object) -> str:
+        text = str(value if value is not None else "").replace("|", "\\|").replace("\n", " ")
+        return text
+
+    figures = figure_recipes().recipes
+    analyses = analysis_recipes()
+    workflows = analysis_workflows()
+    if fmt == "html":
+        lines = ["<h1>gaxis recipe catalog</h1>"]
+        lines.append(
+            "<h2>Analysis recipes</h2><table><tr>"
+            "<th>id</th><th>title</th><th>input</th><th>outputs</th><th>params</th><th>note</th></tr>"
+        )
+        for analysis in analyses:
+            lines.append(
+                "<tr>"
+                + "".join(
+                    f"<td>{cell(analysis.get(key, ''))}</td>"
+                    for key in ("id", "title", "input", "outputs", "params", "note")
+                )
+                + "</tr>"
+            )
+        lines.append(
+            "</table><h2>Figure recipes</h2><table><tr>"
+            "<th>id</th><th>title</th><th>kind</th><th>required</th><th>optional</th>"
+            "<th>analysis</th></tr>"
+        )
+        for figure in figures:
+            lines.append(
+                "<tr>"
+                + "".join(
+                    f"<td>{cell(value)}</td>"
+                    for value in (
+                        figure.recipe_id,
+                        figure.title,
+                        figure.kind,
+                        ", ".join(figure.required_columns),
+                        ", ".join(figure.optional_columns),
+                        figure.analysis_recipe or "",
+                    )
+                )
+                + "</tr>"
+            )
+        lines.append(
+            "</table><h2>Workflow recipes</h2><table><tr>"
+            "<th>id</th><th>inputs</th><th>outputs</th><th>tools</th></tr>"
+        )
+        for workflow in workflows:
+            lines.append(
+                "<tr>"
+                + "".join(
+                    f"<td>{cell(workflow.get(key, ''))}</td>"
+                    for key in ("id", "inputs", "outputs", "tools")
+                )
+                + "</tr>"
+            )
+        lines.append("</table>")
+        return "\n".join(lines) + "\n"
+
+    lines = [
+        "# gaxis recipe catalog",
+        "",
+        "## Analysis recipes (table -> table)",
+        "",
+        "| id | title | input | outputs | params | note |",
+        "|---|---|---|---|---|---|",
+    ]
+    for analysis in analyses:
+        lines.append(
+            "| "
+            + " | ".join(
+                cell(analysis.get(key, ""))
+                for key in ("id", "title", "input", "outputs", "params", "note")
+            )
+            + " |"
+        )
+    lines += [
+        "",
+        "## Figure recipes (table -> figure)",
+        "",
+        "| id | title | kind | required | optional | analysis |",
+        "|---|---|---|---|---|---|",
+    ]
+    for figure in figures:
+        lines.append(
+            "| "
+            + " | ".join(
+                cell(value)
+                for value in (
+                    figure.recipe_id,
+                    figure.title,
+                    figure.kind,
+                    ", ".join(figure.required_columns),
+                    ", ".join(figure.optional_columns),
+                    figure.analysis_recipe or "",
+                )
+            )
+            + " |"
+        )
+    lines += [
+        "",
+        "## Workflow recipes (Snakemake)",
+        "",
+        "| id | inputs | outputs | tools |",
+        "|---|---|---|---|",
+    ]
+    for workflow in workflows:
+        lines.append(
+            "| "
+            + " | ".join(
+                cell(workflow.get(key, "")) for key in ("id", "inputs", "outputs", "tools")
+            )
+            + " |"
+        )
+    return "\n".join(lines) + "\n"
+
+
 def analysis_recipes() -> list[dict[str, Any]]:
     """Available analysis recipes (table -> table); no algorithm is invented here."""
     return list_recipes()

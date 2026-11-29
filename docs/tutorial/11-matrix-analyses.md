@@ -52,6 +52,15 @@ pixi run gaxis recipe render differential-bar \
 Output: mean per group, difference, permutation p, BH-adjusted p. The bar recipe plots the
 difference; significance must be stated in the caption, not encoded as stars by default.
 
+## Discover recipes
+
+```bash
+pixi run gaxis recipe catalog --out docs/recipes.md
+pixi run gaxis recipe catalog --format html --out recipes.html
+```
+
+One page lists analysis, figure and workflow recipes with input contracts and parameters.
+
 ## Boundaries
 
 - gaxis does not compute the input distances, ordination inputs or groupings.
