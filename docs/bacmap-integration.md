@@ -277,6 +277,38 @@ CSV/TSV attachments are uploaded per chat session and exposed to the model only 
 `data_path`. Generic renders are copied into the session's artifact directory, so their figure card
 uses a session-scoped route rather than a run-scoped one.
 
+### 5.5 Explicit escape hatches (opt-in, never silent)
+
+Two dangerous capabilities are available only through explicit configuration:
+
+**Cloud LLM with D3.** In bacmap `config.toml`:
+
+```toml
+[llm.data_policy]
+cloud_max_data_class = "D3"
+cloud_allow_d3 = true
+```
+
+`cloud_allow_d3` only unlocks D3; D4 still requires the debug double switch
+(`BACMAP_DEBUG=1` + `BACMAP_DEBUG_ALLOW_CLOUD_D4=1`). Once enabled, sequence/alignment-level
+data is sent to the cloud model and cannot be recalled.
+
+**Arbitrary local paths in chat.** In `config.toml`:
+
+```toml
+[web.chat.builtin]
+allow_arbitrary_paths = true
+```
+
+This lets a trusted role pass absolute `data_path` / `schema_path` / `input` paths to gaxis instead
+of `attachment:<id>`. It is effective only when:
+
+- the actor has `can_read_all` (admin/analyst), **and**
+- the LLM endpoint is not `cloud` (unless debug double switch is on), **and**
+- bacmap is in debug mode, or Web auth is disabled (single-user local installation).
+
+A relative path is always rejected. Attachments remain the default and the safer path.
+
 Long gaxis actions are **not** direct chat tools. `ingest_paper` and `reproduce_chart_code` are
 created as an approved `research` task (`analysis: "gaxis"`, `gaxis_action: "ingest" | "reproduce"`):
 the user confirms the plan in the console, then the task runs the gaxis MCP call in the background

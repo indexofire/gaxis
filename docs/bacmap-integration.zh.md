@@ -265,6 +265,38 @@ CSV/TSV 附件按聊天会话上传；模型只看到 `attachment:<id>`，工具
 并拒绝其他任何 `data_path`。通用渲染结果会复制到会话 artifact 目录，因此图卡走会话级只读路由，
 而不是 run 级路由。
 
+### 5.5 显式逃生阀（必须配置，绝不静默）
+
+两项高风险能力只能通过显式配置开启：
+
+**云端 LLM 使用 D3。** 在 bacmap `config.toml`：
+
+```toml
+[llm.data_policy]
+cloud_max_data_class = "D3"
+cloud_allow_d3 = true
+```
+
+`cloud_allow_d3` 只放开 D3；D4 仍需调试双开关
+（`BACMAP_DEBUG=1` + `BACMAP_DEBUG_ALLOW_CLOUD_D4=1`）。开启后序列/比对级数据会发送到云端模型，
+无法撤回。
+
+**聊天使用任意本地路径。** 在 `config.toml`：
+
+```toml
+[web.chat.builtin]
+allow_arbitrary_paths = true
+```
+
+这允许可信角色给 gaxis 传绝对 `data_path` / `schema_path` / `input` 路径，而不是
+`attachment:<id>`。仅在以下条件同时满足时生效：
+
+- 操作者具有 `can_read_all`（admin/analyst）；
+- LLM 端点不是 `cloud`（除非开启调试双开关）；
+- bacmap 处于 debug 模式，或未启用 Web 鉴权（单用户本地安装）。
+
+相对路径始终拒绝。附件仍是默认且更安全的路径。
+
 长任务不会作为聊天工具直接调用。`ingest_paper` / `reproduce_chart_code` 由 `research` 计划承载
 （`analysis: "gaxis"`、`gaxis_action: "ingest" | "reproduce"`）：用户在控制台确认计划后，任务在
 后台调用 gaxis MCP，并把结果写入任务时间线。
