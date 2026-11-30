@@ -269,8 +269,10 @@ adapter, under the same names (`bacmap_chart_*`), through `_GaxisChatTooling`:
   long network/sandbox jobs and belong in a plan/task with approval.
 
 The assistant can therefore answer "draw the AMR summary for run X" by calling the composed tool.
-Still missing from chat: CSV attachment upload and an inline figure card (next phase; results
-currently appear as tool JSON with paths).
+A successful render also emits a `bacmap.figure_ref` AG-UI event, persisted as a chat card. The card
+previews the PNG and links the PNG/PDF through a session- and run-scoped read-only endpoint; figure
+paths are resolved only below `results/figures/<run_id>` and the run ownership check is repeated.
+Still missing from chat: CSV attachment upload for arbitrary user tables.
 
 ### 5.5 Raw MCP equivalent
 

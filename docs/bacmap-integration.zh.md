@@ -258,8 +258,10 @@ composition manifest 把面板串起来。交付物是整个目录，而不是�
 - `ingest_paper` 与 `reproduce_chart_code` 故意**不**在聊天中注册：它们是长时网络/沙箱任务，
   应走 plan/task 审批。
 
-因此助手可以处理“给 run X 画 AMR 总结图”这类请求。聊天目前仍缺 CSV 附件上传和内嵌图卡
-（下一阶段；结果暂以工具 JSON + 路径显示）。
+因此助手可以处理“给 run X 画 AMR 总结图”这类请求。渲染成功还会发出
+`bacmap.figure_ref` AG-UI 事件并持久化为聊天卡片：卡片预览 PNG，并通过按 session + run 限定的
+只读端点链接 PNG/PDF；文件只在 `results/figures/<run_id>` 下解析，且再次校验 run 归属。
+聊天目前仍缺任意用户表的 CSV 附件上传。
 
 ### 5.5 等价的手动 MCP 调用
 
