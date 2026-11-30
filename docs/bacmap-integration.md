@@ -272,7 +272,15 @@ The assistant can therefore answer "draw the AMR summary for run X" by calling t
 A successful render also emits a `bacmap.figure_ref` AG-UI event, persisted as a chat card. The card
 previews the PNG and links the PNG/PDF through a session- and run-scoped read-only endpoint; figure
 paths are resolved only below `results/figures/<run_id>` and the run ownership check is repeated.
-Still missing from chat: CSV attachment upload for arbitrary user tables.
+CSV/TSV attachments are uploaded per chat session and exposed to the model only as
+`attachment:<id>`; the tool layer resolves that token to a session-owned file and refuses any other
+`data_path`. Generic renders are copied into the session's artifact directory, so their figure card
+uses a session-scoped route rather than a run-scoped one.
+
+Long gaxis actions are **not** direct chat tools. `ingest_paper` and `reproduce_chart_code` are
+created as an approved `research` task (`analysis: "gaxis"`, `gaxis_action: "ingest" | "reproduce"`):
+the user confirms the plan in the console, then the task runs the gaxis MCP call in the background
+and records the result in the task timeline.
 
 ### 5.5 Raw MCP equivalent
 

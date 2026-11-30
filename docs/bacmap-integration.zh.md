@@ -261,7 +261,13 @@ composition manifest 把面板串起来。交付物是整个目录，而不是�
 因此助手可以处理“给 run X 画 AMR 总结图”这类请求。渲染成功还会发出
 `bacmap.figure_ref` AG-UI 事件并持久化为聊天卡片：卡片预览 PNG，并通过按 session + run 限定的
 只读端点链接 PNG/PDF；文件只在 `results/figures/<run_id>` 下解析，且再次校验 run 归属。
-聊天目前仍缺任意用户表的 CSV 附件上传。
+CSV/TSV 附件按聊天会话上传；模型只看到 `attachment:<id>`，工具层把 token 解析为会话拥有的文件，
+并拒绝其他任何 `data_path`。通用渲染结果会复制到会话 artifact 目录，因此图卡走会话级只读路由，
+而不是 run 级路由。
+
+长任务不会作为聊天工具直接调用。`ingest_paper` / `reproduce_chart_code` 由 `research` 计划承载
+（`analysis: "gaxis"`、`gaxis_action: "ingest" | "reproduce"`）：用户在控制台确认计划后，任务在
+后台调用 gaxis MCP，并把结果写入任务时间线。
 
 ### 5.5 等价的手动 MCP 调用
 
