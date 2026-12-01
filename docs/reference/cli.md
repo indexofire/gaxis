@@ -203,4 +203,6 @@ gaxis-mcp --transport http --uds /tmp/gaxis.sock
 gaxis-mcp --transport stdio          # local debugging only
 ```
 
-It refuses to start without a token; HTTP is the production path.
+It refuses to start without a token; HTTP is the production path. It also refuses to start a
+second instance over one data root, turns an occupied port into a one-line error (exit code 2),
+and shuts down when the process that spawned it exits (`--no-exit-with-parent` keeps it alive).

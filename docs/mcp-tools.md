@@ -13,7 +13,7 @@ Frozen surface between the gaxis kernel and every host. Source of truth:
 | Auth | `Authorization: Bearer $GAXIS_MCP_TOKEN`; the server refuses to start on HTTP without it |
 | Bind | loopback by default; DNS-rebinding protection on configured hosts |
 | Health | `health` is read-only; safe for timers and supervised restarts |
-| Lifetime | the server is an independent process; hosts connect and disconnect freely (ADR-02) |
+| Lifetime | hosts connect and disconnect freely (ADR-02); one instance per data root, and it exits when the process that spawned it goes away |
 
 Start the server:
 
@@ -21,6 +21,15 @@ Start the server:
 export GAXIS_MCP_TOKEN="$(openssl rand -hex 24)"
 gaxis-mcp --transport http --host 127.0.0.1 --port 8770     # endpoint: /mcp
 ```
+
+The start is guarded, so a restarted host cannot silently leave a second listener behind:
+
+| Guard | Behaviour |
+|---|---|
+| One per data root | refuses to start while another `gaxis-mcp` owns the same `GAXIS_DATA_DIR`, naming its pid and endpoint (two servers would corrupt `ops/queue.db` and the KB state) |
+| Port check | an occupied port is a one-line error with a hint, not a uvicorn traceback; exit code 2 |
+| Parent death | exits when the process that spawned it dies (`--no-exit-with-parent` to opt out, e.g. under a supervisor that re-execs) |
+| Lock file | `${XDG_RUNTIME_DIR:-/tmp}/gaxis-mcp/<data-root hash>.json`, released on exit and swept when its owner is gone; override the directory with `GAXIS_MCP_LOCK_DIR` |
 
 Clients (hosts, notebooks) should use the typed client rather than raw JSON-RPC:
 

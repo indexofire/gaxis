@@ -205,4 +205,5 @@ gaxis-mcp --transport http --uds /tmp/gaxis.sock
 gaxis-mcp --transport stdio          # 仅本地调试
 ```
 
-没有 token 会拒绝启动；HTTP 是生产路径。
+没有 token 会拒绝启动；HTTP 是生产路径。同一个数据根上已有实例时会拒绝启动，端口被占用时只打印
+一行错误（退出码 2），并且父进程退出后服务器自动退出（`--no-exit-with-parent` 可关闭该行为）。

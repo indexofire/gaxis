@@ -28,6 +28,15 @@ Format: keep-a-changelog-ish. Versions follow `pyproject.toml`.
 
 ### Fixed
 
+- **Orphaned MCP servers**: `gaxis-mcp` used to keep serving after the process that spawned it
+  died, so a host that restarted accumulated listeners on fresh ports (seven of them were found
+  sharing one `data/`, racing on `ops/queue.db` and the KB state). The HTTP transport now has
+  startup guards in `gaxis.mcp.instance`: a per-data-root lock file that names the live owner
+  (`pid`, `endpoint`, `GAXIS_MCP_LOCK_DIR`), a real bind probe that turns an occupied port into a
+  one-line error with exit code 2 instead of a uvicorn traceback, an orphan watchdog that exits
+  when the parent dies (`--no-exit-with-parent` to opt out), and a stale-lock sweep. All refusals
+  print one line to stderr and exit 2, matching the missing-token path.
+
 - Repository discovery from PDFs: URLs wrapped across lines or split at spaces
   (`https://github. com/owner/repo`) are rejoined before matching; local PDF ingestion now runs
   code discovery too (it previously only ran for DOI/URL sources).

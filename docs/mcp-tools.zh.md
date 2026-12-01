@@ -13,7 +13,7 @@ gaxis 内核与每个宿主之间的冻结表面。事实来源：
 | 认证 | `Authorization: Bearer $GAXIS_MCP_TOKEN`；缺少该令牌时服务器拒绝以 HTTP 方式启动 |
 | 绑定 | 默认绑定回环地址；对所配置的主机提供 DNS 重绑定防护 |
 | 健康检查 | `health` 为只读；可安全用于定时器与受监督的重启 |
-| 生命周期 | 服务器是独立进程；宿主可自由连接与断开（ADR-02） |
+| 生命周期 | 宿主可自由连接与断开（ADR-02）；每个数据根只允许一个实例，且父进程退出时服务器随之退出 |
 
 启动服务器：
 
@@ -21,6 +21,15 @@ gaxis 内核与每个宿主之间的冻结表面。事实来源：
 export GAXIS_MCP_TOKEN="$(openssl rand -hex 24)"
 gaxis-mcp --transport http --host 127.0.0.1 --port 8770     # endpoint: /mcp
 ```
+
+启动过程有护栏，宿主重启不会再悄悄留下第二个监听者：
+
+| 护栏 | 行为 |
+|---|---|
+| 每个数据根一个实例 | 同一 `GAXIS_DATA_DIR` 已有 `gaxis-mcp` 在跑时拒绝启动，并报出它的 pid 与 endpoint（两个实例会写坏 `ops/queue.db` 与知识库状态） |
+| 端口检查 | 端口被占用时是一行错误加提示，而不是 uvicorn traceback；退出码 2 |
+| 父进程退出 | 启动它的进程消失后服务器自动退出（`--no-exit-with-parent` 可关闭，用于会 re-exec 的守护进程） |
+| 锁文件 | `${XDG_RUNTIME_DIR:-/tmp}/gaxis-mcp/<数据根哈希>.json`，退出时删除，持有者不在时自动清理；可用 `GAXIS_MCP_LOCK_DIR` 改目录 |
 
 客户端（宿主、notebook）应使用类型化客户端，而非原始 JSON-RPC：
 

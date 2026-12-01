@@ -6,7 +6,9 @@ protection, constant-time bearer comparison, security headers, fail-closed.
 
 from __future__ import annotations
 
+import contextlib
 import hmac
+import signal
 from typing import Any
 
 from mcp.server.mcpserver import MCPServer
@@ -92,6 +94,20 @@ def build_http_app(
     return SecurityHeadersMiddleware(BearerAuthMiddleware(app, token))
 
 
+def _stop_on_signals(server: Any) -> None:
+    """Graceful stop on SIGTERM/SIGINT; a second SIGINT is a forced exit."""
+
+    def _stop(signum: int, _frame: Any) -> None:
+        if server.should_exit and signum == signal.SIGINT:
+            server.force_exit = True
+        else:
+            server.should_exit = True
+
+    for sig in (signal.SIGTERM, signal.SIGINT):
+        with contextlib.suppress(ValueError):  # not the main thread
+            signal.signal(sig, _stop)
+
+
 def run_http(
     server: MCPServer,
     *,
@@ -103,7 +119,18 @@ def run_http(
     import uvicorn
 
     app = build_http_app(server, token=token, host=host, port=None if uds else port)
-    if uds:
-        uvicorn.run(app, uds=uds)
-    else:
-        uvicorn.run(app, host=host, port=port)
+
+    class _CooperativeServer(uvicorn.Server):
+        """Stop on a signal without re-raising it (uvicorn's default kills the process).
+
+        ``uvicorn.run`` re-raises SIGTERM/SIGINT once shutdown completes, so the caller's
+        ``finally`` never runs — that is how the instance lock survived every clean stop.
+        """
+
+        def capture_signals(self) -> Any:
+            return contextlib.nullcontext()
+
+    config = uvicorn.Config(app, uds=uds) if uds else uvicorn.Config(app, host=host, port=port)
+    instance = _CooperativeServer(config)
+    _stop_on_signals(instance)
+    instance.run()

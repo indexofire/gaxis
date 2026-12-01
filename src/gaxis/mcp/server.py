@@ -491,6 +491,12 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--port", type=int, default=8770)
     parser.add_argument("--uds", default="", help="unix socket path (HTTP transport only)")
     parser.add_argument("--token-env", default="GAXIS_MCP_TOKEN")
+    parser.add_argument(
+        "--exit-with-parent",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="shut down when the process that spawned this server exits (default: on)",
+    )
     args = parser.parse_args(argv)
 
     server = build_server()
@@ -511,13 +517,40 @@ def main(argv: list[str] | None = None) -> None:
             )
             raise SystemExit(2)
         print("warning: running without auth because GAXIS_DEBUG=1", file=sys.stderr)
-    run_http(
-        server,
-        token=token or "debug",
-        host=args.host,
-        port=args.port,
-        uds=args.uds or None,
+
+    from ..config import settings
+    from .instance import (
+        StartupRefused,
+        acquire_instance_lock,
+        ensure_port_available,
+        start_orphan_watchdog,
     )
+
+    uds = args.uds or None
+    endpoint = f"unix:{uds}" if uds else f"http://{args.host}:{args.port}/mcp"
+    try:
+        if uds is None:
+            ensure_port_available(args.host, args.port)
+        lock = acquire_instance_lock(
+            settings().data_root, port=None if uds else args.port, endpoint=endpoint
+        )
+    except StartupRefused as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        raise SystemExit(2) from None
+
+    if args.exit_with_parent:
+        start_orphan_watchdog()
+    print(f"gaxis-mcp: listening on {endpoint} ({lock.describe()})", file=sys.stderr, flush=True)
+    try:
+        run_http(
+            server,
+            token=token or "debug",
+            host=args.host,
+            port=args.port,
+            uds=uds,
+        )
+    finally:
+        lock.release()
 
 
 if __name__ == "__main__":  # pragma: no cover
